@@ -1,6 +1,6 @@
 ﻿import express from "express";
 import prisma from "../lib/prisma.js";
-import { authMiddleware } from "../middleware/auth.js";
+import { requireAuth } from "../middleware/auth.js";
 
 const router = express.Router();
 
@@ -19,7 +19,7 @@ router.get("/leaderboard", async (req, res, next) => {
 });
 
 // Get current user's points
-router.get("/me", authMiddleware, async (req, res, next) => {
+router.get("/me", requireAuth, async (req, res, next) => {
   try {
     const member = await prisma.member.findUnique({
       where: { id: req.member.id },
@@ -32,7 +32,7 @@ router.get("/me", authMiddleware, async (req, res, next) => {
 });
 
 // Award points (admin only)
-router.post("/award", authMiddleware, async (req, res, next) => {
+router.post("/award", requireAuth, async (req, res, next) => {
   try {
     const { pcNumber, points, reason } = req.body;
     if (!pcNumber || !points) {
@@ -57,7 +57,7 @@ router.post("/award", authMiddleware, async (req, res, next) => {
 });
 
 // Analytics for points
-router.get("/analytics", authMiddleware, async (req, res, next) => {
+router.get("/analytics", requireAuth, async (req, res, next) => {
   try {
     const totalAwarded = await prisma.pointTransaction.aggregate({
       _sum: { points: true },
