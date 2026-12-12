@@ -2,6 +2,35 @@
 @tailwind components;
 @tailwind utilities;
 
+/* PLU design tokens. Theme colours are RGB channels so Tailwind opacity
+   modifiers (bg-error/10, text-text/80) work; see tailwind.config.js. */
+:root {
+  --c-surface: 255 255 255;
+  --c-border: 229 229 229;
+  --c-text: 17 17 17;
+  --c-muted: 102 102 102;
+  --c-subtle: 153 153 153;
+  --c-error: 220 38 38;
+  --c-info: 37 99 235;
+  --c-success: 16 185 129;
+  --c-warning: 245 158 11;
+
+  /* Used directly as var(--plu-*) in Button and corruption pages */
+  --plu-accent: #E5B800;
+  --plu-accent-hover: #D4A700;
+  --plu-accent-contrast: #000000;
+  --plu-danger: #D4141C;
+  --plu-danger-hover: #B01017;
+}
+
+.dark {
+  --c-surface: 30 41 59;
+  --c-border: 51 65 85;
+  --c-text: 248 250 252;
+  --c-muted: 148 163 184;
+  --c-subtle: 100 116 139;
+}
+
 @layer base {
   body {
     @apply bg-gray-50 text-gray-900 font-sans antialiased;
