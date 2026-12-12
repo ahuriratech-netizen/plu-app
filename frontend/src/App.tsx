@@ -15,6 +15,7 @@ const Manifesto = lazy(() => import("./pages/Manifesto"));
 const FAQ = lazy(() => import("./pages/FAQ"));
 const Docs = lazy(() => import("./pages/Docs"));
 const Officers = lazy(() => import("./pages/Officers"));
+const Verify = lazy(() => import("./pages/Verify"));
 const Admin = lazy(() => import("./pages/Admin"));
 const AdminApprovals = lazy(() => import("./pages/AdminApprovals"));
 const AdminAnalytics = lazy(() => import("./pages/AdminAnalytics"));
@@ -44,6 +45,7 @@ export default function App() {
           <Route path="/faq" element={<FAQ />} />
           <Route path="/docs" element={<Docs />} />
           <Route path="/officers" element={<Officers />} />
+          <Route path="/verify" element={<Verify />} />
           <Route path="/admin" element={<RoleGuard allowedRoles={["SUPER_ADMIN", "PARTY_ADMIN"]}><Admin /></RoleGuard>} />
           <Route path="/admin/approvals" element={<RoleGuard allowedRoles={["SUPER_ADMIN", "PARTY_ADMIN"]}><AdminApprovals /></RoleGuard>} />
           <Route path="/admin/analytics" element={<RoleGuard allowedRoles={["SUPER_ADMIN", "PARTY_ADMIN"]}><AdminAnalytics /></RoleGuard>} />

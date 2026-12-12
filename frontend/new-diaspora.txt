@@ -1,4 +1,0 @@
-                      <DiasporaLocationSelect
-                        value={regDiaspora}
-                        onChange={setRegDiaspora}
-                      />

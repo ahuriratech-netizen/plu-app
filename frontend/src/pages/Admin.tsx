@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { apiFetch } from "../lib/apiBase";
 import { useNavigate } from "react-router-dom";
 import {
@@ -144,7 +144,7 @@ export default function Admin() {
         {/* Pending Action Banner */}
         {stats && stats.pendingReviews > 0 && (
           <button
-            onClick={() => navigate("/staff/review-queue")}
+            onClick={() => navigate("/admin/photos")}
             className="w-full flex items-center justify-between p-4 bg-warning-light border border-warning/30 rounded-xl mb-6 hover:bg-warning/10 hover:shadow-sm transition-all animate-fade-in-up animate-stagger-6 group"
           >
             <div className="flex items-center gap-3 text-left">

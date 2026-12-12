@@ -1,6 +1,0 @@
-Environment variables loaded from .env
-Prisma schema loaded from prisma\schema.prisma
-Datasource "db": PostgreSQL database "neondb", schema "public" at "ep-small-haze-beoik1yz-pooler.c-9.us-east-2.aws.neon.tech"
-
-The database is already in sync with the Prisma schema.
-

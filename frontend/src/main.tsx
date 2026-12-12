@@ -10,11 +10,13 @@ createRoot(document.getElementById("root")!).render(
   </StrictMode>
 );
 
-// Register the PLU service worker (PWA)
+// No service worker: old ones kept serving out-of-date copies of the site.
+// Remove any still installed in visitors' browsers, and their caches.
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch((err) => {
-      console.warn("SW registration failed:", err);
-    });
-  });
+  navigator.serviceWorker.getRegistrations()
+    .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+    .catch(() => {});
+  if ("caches" in window) {
+    caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).catch(() => {});
+  }
 }

@@ -62,3 +62,7 @@ backend/src/middleware/New Text Document.txt
 *.bak*
 *.broken-*
 .bak2-security
+
+# Test output
+e2e-tests/test-results/
+e2e-tests/playwright-report/

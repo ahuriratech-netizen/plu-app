@@ -1,6 +1,0 @@
-                      <div>
-                        <label className="block text-[10px] font-bold text-white/50 uppercase tracking-widest mb-1.5">Country of residence</label>
-                        <input type="text" maxLength={40} value={regCountry} onChange={e => setRegCountry(e.target.value)} placeholder="e.g. United Kingdom" required
-                          className={"w-full px-4 py-3 bg-white/5 border rounded-xl text-white placeholder:text-white/25 focus:outline-none focus:ring-2 focus:ring-plu-yellow text-sm " + (fieldError.regCountry ? "border-plu-red/60" : "border-white/10")} />
-                        {fieldError.regCountry && <p className="text-[11px] text-plu-red/90 mt-1">{fieldError.regCountry}</p>}
-                      </div>
