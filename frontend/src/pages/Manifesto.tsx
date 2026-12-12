@@ -1,12 +1,14 @@
 ﻿import { PageLayout } from "../components/PageLayout";
 import { BookOpen, ChevronRight } from "lucide-react";
 import { Card, CardBody } from "../components/ui/Card";
+import { PLU } from "../data/plu";
 
 export default function Manifesto() {
   const chapters = [
-    { id: 1, title: "Chapter 1: The Foundation",   desc: "Building a united and prosperous Uganda." },
-    { id: 2, title: "Chapter 2: Economic Growth",  desc: "Empowering local businesses and agriculture." },
-    { id: 3, title: "Chapter 3: Social Welfare",   desc: "Accessible healthcare and education for all." },
+    { id: 1, title: "Our Vision", desc: PLU.vision },
+    { id: 2, title: "Our Mission", desc: PLU.mission },
+    { id: 3, title: "Core Values", desc: PLU.coreValues.join(" · ") },
+    { id: 4, title: "Our History", desc: PLU.history.map(h => h.date + ": " + h.event).join(". ") + "." },
   ];
 
   return (
