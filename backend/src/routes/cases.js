@@ -63,7 +63,6 @@ router.get("/:id", async function(req, res, next) {
       include: {
         transitions: { orderBy: { createdAt: "asc" } },
         assignments: { where: { releasedAt: null } },
-        courtRecords: { orderBy: { createdAt: "asc" } },
         evidence: true,
       },
     });

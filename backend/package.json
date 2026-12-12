@@ -9,7 +9,9 @@
         "start": "node src/index.js",
         "db:push": "prisma db push",
         "db:seed": "node prisma/seed.js",
-        "db:studio": "prisma studio"
+        "db:studio": "prisma studio",
+        "db:sync": "node scripts/deploy-db-sync.js",
+        "start:render": "node scripts/deploy-db-sync.js && node src/index.js"
     },
     "dependencies": {
         "@prisma/client": "^5.22.0",

@@ -1,5 +1,5 @@
 ﻿// Uganda district -> region mapping
-// Regions, Eastern, Northern, Western
+// Regions: Central, Eastern, Northern, Western
 export const DISTRICT_REGION = {
   "Buikwe": "Central",
   "Bukomansimbi": "Central",
@@ -136,5 +136,4 @@ export const DISTRICT_REGION = {
   "Rukungiri": "Western",
   "Sheema": "Western",
 };
-
 
