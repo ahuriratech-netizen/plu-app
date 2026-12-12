@@ -1,8 +1,7 @@
 ﻿import { Router } from "express";
 import { requireAuth } from "../middleware/auth.js";
-import { PrismaClient } from "@prisma/client";
+import prisma from "../lib/prisma.js";
 const router = Router();
-const prisma = new PrismaClient();
 
 // Register a passkey (simplified — real impl needs @simplewebauthn/server)
 router.post("/register", requireAuth, async (req, res) => {
@@ -11,7 +10,7 @@ router.post("/register", requireAuth, async (req, res) => {
     if (!credentialId) return res.status(400).json({ error: "credentialId required" });
     const credential = await prisma.passkeyCredential.create({
       data: {
-        memberId: req.user.id,
+        memberId: req.member.id,
         credentialId,
         publicKey: publicKey || "",
       },
@@ -24,7 +23,7 @@ router.post("/register", requireAuth, async (req, res) => {
 
 // List my passkeys
 router.get("/", requireAuth, async (req, res) => {
-  const creds = await prisma.passkeyCredential.findMany({ where: { memberId: req.user.id } });
+  const creds = await prisma.passkeyCredential.findMany({ where: { memberId: req.member.id } });
   res.json({ credentials: creds });
 });
 

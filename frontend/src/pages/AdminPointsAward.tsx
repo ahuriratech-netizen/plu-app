@@ -14,7 +14,7 @@ export default function AdminPointsAward() {
   const submit = async (e: any) => {
     e.preventDefault();
     try {
-      await api.post("/admin/points/award", { pcNo: pc, points, reason });
+      await api.post("/admin/points/award", { pcNumber: pc.trim().toUpperCase(), points, reason });
       setMsg("Awarded!");
     } catch (err: any) {
       setMsg(err?.response?.data?.error || "Failed");

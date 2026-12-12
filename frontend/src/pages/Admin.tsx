@@ -43,33 +43,24 @@ export default function Admin() {
     { label: "Alerts", path: "/admin/alerts", icon: Bell, color: "bg-red-50 text-red-600" },
   ];
 
-  const mockMembers = [
-    { id: "1", name: "PLU System Administrator", pcNumber: "PC-100019", phone: "+2560784349664", location: "MBARARA", status: "ACTIVE", isAdmin: true, createdAt: "" },
-    { id: "2", name: "Ahurira Dick", pcNumber: "PC-100018", phone: "+2560792882013", location: "kla", status: "TENTATIVE", isAdmin: false, createdAt: "" },
-    { id: "3", name: "Ahurira Dick", pcNumber: "PC-100017", phone: "+2560763205203", location: "kla", status: "TENTATIVE", isAdmin: false, createdAt: "" },
-    { id: "4", name: "Ahurira Dick", pcNumber: "PC-100016", phone: "+2560478575255", location: "klllll", status: "TENTATIVE", isAdmin: false, createdAt: "" },
-  ];
-
   useEffect(() => {
     async function loadData() {
       try {
         setLoading(true);
         setError(null);
 
-        let statsData = { totalMembers: 4, pendingReviews: 3, activeRegions: 1, recentlyActive: { active: 4, inactive: 0 } };
-        try {
-          const res = await apiFetch("/admin/stats");
-          statsData = await res.json();
-        } catch { /* ignore */ }
-        setStats(statsData);
-
-        let membersData = mockMembers;
-        try {
-          const res = await apiFetch("/admin/members");
-          const data = await res.json();
-          if (data && data.length > 0) membersData = data;
-        } catch { /* ignore */ }
-        setMembers(membersData);
+        const [statsRes, usersRes] = await Promise.all([
+          apiFetch("/admin/stats"),
+          apiFetch("/admin/users?limit=100"),
+        ]);
+        if (!statsRes.ok || !usersRes.ok) {
+          const failed = !statsRes.ok ? statsRes : usersRes;
+          const body = await failed.json().catch(() => ({}));
+          throw new Error(body.error || `Request failed (${failed.status})`);
+        }
+        setStats(await statsRes.json());
+        const usersData = await usersRes.json();
+        setMembers(Array.isArray(usersData.users) ? usersData.users : []);
 
       } catch (err: any) {
         setError(err.message || "Failed to load admin data");

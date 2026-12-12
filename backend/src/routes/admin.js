@@ -102,10 +102,10 @@ router.get("/users", async (req, res, next) => {
     const where = {};
     if (q) {
       where.OR = [
-        { name: { contains: q } },
-        { phone: { contains: q } },
-        { pcNumber: { contains: q } },
-        { email: { contains: q } },
+        { name: { contains: q, mode: "insensitive" } },
+        { phone: { contains: q, mode: "insensitive" } },
+        { pcNumber: { contains: q, mode: "insensitive" } },
+        { email: { contains: q, mode: "insensitive" } },
       ];
     }
     if (role === "admins") where.isAdmin = true;
@@ -414,9 +414,16 @@ router.get("/export", async (req, res, next) => {
 // POST /api/admin/points/award - admin manually awards points to a member
 router.post("/points/award", async (req, res) => {
   try {
-    const { memberId, points, reason } = req.body || {};
-    if (!memberId || !points || isNaN(Number(points))) {
-      return res.status(400).json({ error: "memberId and points required" });
+    const { points, reason } = req.body || {};
+    let memberId = req.body?.memberId;
+    const pcNumber = req.body?.pcNumber || req.body?.pcNo;
+    if ((!memberId && !pcNumber) || !points || !Number.isInteger(Number(points))) {
+      return res.status(400).json({ error: "memberId or pcNumber, and integer points, are required" });
+    }
+    if (!memberId) {
+      const target = await prisma.member.findUnique({ where: { pcNumber: String(pcNumber).trim().toUpperCase() }, select: { id: true } });
+      if (!target) return res.status(404).json({ error: "Member not found" });
+      memberId = target.id;
     }
     if (Math.abs(Number(points)) > 1000) {
       return res.status(400).json({ error: "Cannot award more than 1000 points at once" });
