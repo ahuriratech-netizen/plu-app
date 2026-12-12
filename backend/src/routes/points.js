@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../lib/apiBase";
 import { useAuth } from "../lib/auth";
-import { ArrowLeft, TrendingUp, Users, MapPin, Calendar, Loader2, BarChart3, PieChart as PieIcon } from "lucide-react";
+import { ArrowLeft, TrendingUp, Users, MapPin, Calendar, Loader2, BarChart3, PieChart } from "lucide-react";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, LineChart, Line, CartesianGrid, Legend
@@ -12,7 +12,7 @@ const COLORS = ["#FFDD00", "#0B0B0B", "#10B981", "#F59E0B", "#3B82F6", "#8B5CF6"
 
 export default function AdminAnalytics() {
   const navigate = useNavigate();
-  const { token } = useAuth() as any;
+  const { token } = useAuth();
   const [stats, setStats] = useState<any>(null);
   const [summary, setSummary] = useState<any>(null);
   const [regions, setRegions] = useState<any[]>([]);

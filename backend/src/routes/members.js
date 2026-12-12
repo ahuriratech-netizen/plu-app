@@ -1,4 +1,4 @@
-import { Router } from "express";
+﻿import { Router } from "express";
 import { z } from "zod";
 import prisma from "../lib/prisma.js";
 import { requireAuth } from "../middleware/auth.js";
@@ -129,7 +129,7 @@ router.get("/me", requireAuth, async (req, res, next) => {
 });
 
 // ---------------------------------------------------------------------------
-// PATCH /api/members/me — Self-service profile editing (no admin gate)
+// PATCH /api/members/me â€” Self-service profile editing (no admin gate)
 // ---------------------------------------------------------------------------
 router.patch("/me", requireAuth, async (req, res, next) => {
   try {
@@ -209,7 +209,7 @@ router.patch("/me", requireAuth, async (req, res, next) => {
 
 // ---------------------------------------------------------------------------
 // POST /api/members/me/signature
-// Accepts base64 image data, saves as PNG, updates member record.
+// Accepts base64 image data, saves, updates member record.
 // ---------------------------------------------------------------------------
 router.post("/me/signature", requireAuth, async (req, res, next) => {
   try {
@@ -310,7 +310,7 @@ router.get("/stats", async (_req, res) => {
 });
 
 
-// GET /api/members/me/activity — recent audit entries for this member
+// GET /api/members/me/activity â€” recent audit entries for this member
 router.get("/me/activity", requireAuth, async (req, res, next) => {
   try {
     const pc = req.member.pcNumber;
@@ -325,7 +325,7 @@ router.get("/me/activity", requireAuth, async (req, res, next) => {
 });
 
 
-// GET /api/members/me/card.pdf — printable PLU card (front + back)
+// GET /api/members/me/card.pdf â€” printable PLU card (front + back)
 router.get("/me/card.pdf", requireAuth, async (req, res, next) => {
   try {
     const m = req.member;
@@ -341,7 +341,7 @@ router.get("/me/card.pdf", requireAuth, async (req, res, next) => {
     const initials = m.name.split(" ").map(s => s[0]).slice(0, 2).join("").toUpperCase();
 
     const html = `<!doctype html>
-<html><head><meta charset="utf-8"><title>PLU Card — ${m.pcNumber}</title>
+<html><head><meta charset="utf-8"><title>PLU Card â€” ${m.pcNumber}</title>
 <style>
   @page { size: A6; margin: 0; }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -475,7 +475,7 @@ router.get("/me/card.pdf", requireAuth, async (req, res, next) => {
 </head>
 <body>
 
-<!-- ══ FRONT ══ -->
+<!-- â•â• FRONT â•â• -->
 <div class="card card-front">
   <div class="glow"></div>
   <div class="header">
@@ -489,7 +489,7 @@ router.get("/me/card.pdf", requireAuth, async (req, res, next) => {
 
   <div class="photo-box">
     ${photoUrl ? `<img src="${photoUrl}" alt="" />` : `<div class="photo-placeholder">${initials}</div>`}
-    <div class="photo-badge">${m.photoStatus === "APPROVED" ? "✓ Verified" : "Pending"}</div>
+    <div class="photo-badge">${m.photoStatus === "APPROVED" ? "âœ“ Verified" : "Pending"}</div>
   </div>
 
   <div class="info">
@@ -503,7 +503,7 @@ router.get("/me/card.pdf", requireAuth, async (req, res, next) => {
     </div>
     <div class="field">
       <div class="field-label">District</div>
-      <div class="field-value small">${m.location || "—"}</div>
+      <div class="field-value small">${m.location || "â€”"}</div>
     </div>
   </div>
 
@@ -522,7 +522,7 @@ router.get("/me/card.pdf", requireAuth, async (req, res, next) => {
   </div>
 </div>
 
-<!-- ══ BACK ══ -->
+<!-- â•â• BACK â•â• -->
 <div class="card card-back">
   <div class="back-header">Patriotic League of Uganda</div>
   <div class="hologram"></div>
@@ -530,15 +530,15 @@ router.get("/me/card.pdf", requireAuth, async (req, res, next) => {
   <div class="back-content">
     <h3>Verify this card</h3>
     <p>Scan the QR code on the front, or visit <strong>plu-mobi.test/verify</strong> and enter the PC number below.</p>
-    <div class="barcode">${m.pcNumber} · ${m.name.replace(/[^A-Z]/gi, "").toUpperCase()}</div>
+    <div class="barcode">${m.pcNumber} Â· ${m.name.replace(/[^A-Z]/gi, "").toUpperCase()}</div>
 
     <h3 style="margin-top: 2mm;">Member details</h3>
-    <p>${m.pathway === "DIASPORA" ? "Diaspora · " + (m.country || "—") : [m.subCounty, m.region].filter(Boolean).join(" · ") || "—"}</p>
+    <p>${m.pathway === "DIASPORA" ? "Diaspora Â· " + (m.country || "â€”") : [m.subCounty, m.region].filter(Boolean).join(" Â· ") || "â€”"}</p>
     <p class="contact">For support: support@plu-mobi.test</p>
   </div>
 
   <div class="back-footer">
-    <div>Serial · ${m.pcNumber.replace("PC-", "PLU-")}-${new Date(m.createdAt).getFullYear()}</div>
+    <div>Serial Â· ${m.pcNumber.replace("PC-", "PLU-")}-${new Date(m.createdAt).getFullYear()}</div>
     <div class="serial">${m.pcNumber}</div>
   </div>
 </div>
@@ -631,3 +631,4 @@ router.get("/export", requireAuth, requireRole("ADMIN"), async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 // === end F1 ===
+
