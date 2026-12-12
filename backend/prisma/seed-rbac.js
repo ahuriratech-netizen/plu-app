@@ -100,42 +100,41 @@ async function main() {
   }
   console.log("  role→permission links created");
 
-  const admins = await prisma.member.findMany({ where: { isAdmin: true } });
-  for (const m of admins) {
-    await prisma.userRole.upsert({
-      where: { memberId_roleId: { memberId: m.id, roleId: roleMap.ADMIN.id } },
-      update: {},
-      create: { memberId: m.id, roleId: roleMap.ADMIN.id },
+  // Bulk inserts with skipDuplicates: a few queries no matter how many members exist,
+  // so this is cheap enough to run on every deploy.
+  async function grant(memberIds, roleName) {
+    if (!memberIds.length) return 0;
+    const r = await prisma.userRole.createMany({
+      data: memberIds.map(function(id) { return { memberId: id, roleId: roleMap[roleName].id }; }),
+      skipDuplicates: true,
     });
+    return r.count;
   }
-  const reviewers = await prisma.member.findMany({ where: { isReviewer: true } });
-  for (const m of reviewers) {
-    await prisma.userRole.upsert({
-      where: { memberId_roleId: { memberId: m.id, roleId: roleMap.REVIEWER.id } },
-      update: {},
-      create: { memberId: m.id, roleId: roleMap.REVIEWER.id },
-    });
-  }
+
+  const admins = await prisma.member.findMany({ where: { isAdmin: true }, select: { id: true } });
+  const reviewers = await prisma.member.findMany({ where: { isReviewer: true }, select: { id: true } });
+  await grant(admins.map(function(m) { return m.id; }), "ADMIN");
+  await grant(reviewers.map(function(m) { return m.id; }), "REVIEWER");
   console.log("  migrated " + admins.length + " isAdmin, " + reviewers.length + " isReviewer");
 
   const allMembers = await prisma.member.findMany({ select: { id: true } });
-  for (const m of allMembers) {
-    await prisma.userRole.upsert({
-      where: { memberId_roleId: { memberId: m.id, roleId: roleMap.MEMBER.id } },
-      update: {},
-      create: { memberId: m.id, roleId: roleMap.MEMBER.id },
-    });
-  }
-  console.log("  " + allMembers.length + " members → MEMBER");
+  const added = await grant(allMembers.map(function(m) { return m.id; }), "MEMBER");
+  console.log("  " + allMembers.length + " members have MEMBER (" + added + " new)");
 
-  const seedAdmin = await prisma.member.findUnique({ where: { pcNumber: "PC-100006" } });
-  if (seedAdmin) {
-    await prisma.userRole.upsert({
-      where: { memberId_roleId: { memberId: seedAdmin.id, roleId: roleMap.SUPER_ADMIN.id } },
-      update: {},
-      create: { memberId: seedAdmin.id, roleId: roleMap.SUPER_ADMIN.id },
-    });
-    console.log("  " + seedAdmin.pcNumber + " → SUPER_ADMIN");
+  // SUPER_ADMIN: PC-100006 is the demo seed admin. In production that PC number may
+  // belong to a real person, so there it is only granted when RBAC_SUPER_ADMIN_PC is set.
+  const superPc = process.env.RBAC_SUPER_ADMIN_PC ||
+    (process.env.NODE_ENV === "production" ? null : "PC-100006");
+  if (superPc) {
+    const superAdmin = await prisma.member.findUnique({ where: { pcNumber: superPc } });
+    if (superAdmin) {
+      await grant([superAdmin.id], "SUPER_ADMIN");
+      console.log("  " + superAdmin.pcNumber + " → SUPER_ADMIN");
+    } else {
+      console.log("  RBAC_SUPER_ADMIN_PC " + superPc + " not found; no SUPER_ADMIN granted");
+    }
+  } else {
+    console.log("  no SUPER_ADMIN granted (set RBAC_SUPER_ADMIN_PC to choose one)");
   }
 
   const roles = await prisma.role.count();
