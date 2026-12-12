@@ -1,9 +1,9 @@
-﻿services:
+services:
   - type: web
     name: plu-app
     env: node
     buildCommand: bash build.sh
-    startCommand: cd backend && node src/index.js
+    startCommand: cd backend && npm run start:render
     envVars:
       - key: NODE_ENV
         value: production
