@@ -121,7 +121,8 @@ app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 
 // Trust the first proxy hop (Render / nginx / Cloudflare).
 // Without this, req.ip is the proxy IP and rate limiting is useless in prod.
-app.set("trust proxy", 1);
+// Behind Cloudflare Pages -> Render there are 2 proxy hops: set TRUST_PROXY_HOPS=2 there.
+app.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS || 1));
 
 // Security headers (CSP off for now SPA needs to be re-verified before we enable it)
 
