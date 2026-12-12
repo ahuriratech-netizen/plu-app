@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { RoleGuard } from "./components/RoleGuard";
+import { RoleGuard, ROLE_HIERARCHY } from "./components/RoleGuard";
 import BottomNav from "./components/BottomNav";
 import Dashboard from "./pages/Dashboard";
 import Settings from "./pages/Settings";
@@ -21,6 +21,7 @@ const ConflictOfInterest = lazy(() => import("./pages/ConflictOfInterest"));
 const StaffDash = lazy(() => import("./pages/staff/StaffDash"));
 const ReviewQueue = lazy(() => import("./pages/staff/ReviewQueue"));
 const STAFF = ["SUPER_ADMIN", "PARTY_ADMIN", "REVIEWER"];
+const SIGNED_IN = Object.keys(ROLE_HIERARCHY);
 const Admin = lazy(() => import("./pages/Admin"));
 const AdminApprovals = lazy(() => import("./pages/AdminApprovals"));
 const AdminAnalytics = lazy(() => import("./pages/AdminAnalytics"));
@@ -39,19 +40,19 @@ export default function App() {
       <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-gray-50 text-gray-500">Loading...</div>}>
         <Routes>
           <Route path="/" element={<Splash />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/settings" element={<Settings />} />
-          <Route path="/members" element={<Members />} />
+          <Route path="/dashboard" element={<RoleGuard allowedRoles={SIGNED_IN}><Dashboard /></RoleGuard>} />
+          <Route path="/settings" element={<RoleGuard allowedRoles={SIGNED_IN}><Settings /></RoleGuard>} />
+          <Route path="/members" element={<RoleGuard allowedRoles={["SUPER_ADMIN", "PARTY_ADMIN"]}><Members /></RoleGuard>} />
           <Route path="/corruption/report" element={<Report />} />
           <Route path="/corruption/track" element={<Track />} />
           <Route path="/corruption/wall" element={<Wall />} />
-          <Route path="/notifications" element={<Notifications />} />
+          <Route path="/notifications" element={<RoleGuard allowedRoles={SIGNED_IN}><Notifications /></RoleGuard>} />
           <Route path="/manifesto" element={<Manifesto />} />
           <Route path="/faq" element={<FAQ />} />
           <Route path="/docs" element={<Docs />} />
           <Route path="/officers" element={<Officers />} />
           <Route path="/verify" element={<Verify />} />
-          <Route path="/more" element={<More />} />
+          <Route path="/more" element={<RoleGuard allowedRoles={SIGNED_IN}><More /></RoleGuard>} />
           <Route path="/conflict-of-interest" element={<ConflictOfInterest />} />
           <Route path="/review" element={<Navigate to="/staff/review-queue" replace />} />
           <Route path="/staff/review-queue" element={<RoleGuard allowedRoles={STAFF}><ReviewQueue /></RoleGuard>} />
