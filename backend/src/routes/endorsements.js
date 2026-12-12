@@ -13,11 +13,13 @@ import {
  NAME_MAX_LENGTH,
 } from "../data/locations.js";
 import { parsePage, buildMeta } from "../lib/paginate.js";
+import { requireAuth, requireCapability } from "../middleware/auth.js";
 
 const router = Router();
 
 
-router.get("/", async function(req, res, next) {
+// Full endorsement records contain personal data — admins only.
+router.get("/", requireAuth, requireCapability("isAdmin"), async function(req, res, next) {
  try {
  const { page, limit, skip } = parsePage(req, 50);
  const total = await prisma.endorsement.count();

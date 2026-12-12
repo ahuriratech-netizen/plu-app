@@ -88,24 +88,6 @@ router.post("/register", idempotent, authLimiter, uploadPhoto, async (req, res, 
             originDistrict: data.pathway === "DIASPORA" ? (data.originDistrict || null) : null,
             emergencyName: data.pathway === "DIASPORA" ? (data.emergencyName || null) : null,
             emergencyPhone: data.pathway === "DIASPORA" ? (data.emergencyPhone || null) : null,
-            regionState: data.pathway === "DIASPORA" ? (data.regionState || null) : null,
-            postalCode: data.pathway === "DIASPORA" ? (data.postalCode || null) : null,
-            streetAddress: data.pathway === "DIASPORA" ? (data.streetAddress || null) : null,
-            originDistrict: data.pathway === "DIASPORA" ? (data.originDistrict || null) : null,
-            emergencyName: data.pathway === "DIASPORA" ? (data.emergencyName || null) : null,
-            emergencyPhone: data.pathway === "DIASPORA" ? (data.emergencyPhone || null) : null,
-            regionState: data.pathway === "DIASPORA" ? (data.regionState || null) : null,
-            postalCode: data.pathway === "DIASPORA" ? (data.postalCode || null) : null,
-            streetAddress: data.pathway === "DIASPORA" ? (data.streetAddress || null) : null,
-            originDistrict: data.pathway === "DIASPORA" ? (data.originDistrict || null) : null,
-            emergencyName: data.pathway === "DIASPORA" ? (data.emergencyName || null) : null,
-            emergencyPhone: data.pathway === "DIASPORA" ? (data.emergencyPhone || null) : null,
-            regionState: data.pathway === "DIASPORA" ? (data.regionState || null) : null,
-            postalCode: data.pathway === "DIASPORA" ? (data.postalCode || null) : null,
-            streetAddress: data.pathway === "DIASPORA" ? (data.streetAddress || null) : null,
-            originDistrict: data.pathway === "DIASPORA" ? (data.originDistrict || null) : null,
-            emergencyName: data.pathway === "DIASPORA" ? (data.emergencyName || null) : null,
-            emergencyPhone: data.pathway === "DIASPORA" ? (data.emergencyPhone || null) : null,
             location: data.location || (data.pathway === "DIASPORA" ? "Diaspora" : "Unknown"),
             region: data.region || DISTRICT_REGION[data.location] || null,
             county: data.county || null,
@@ -134,10 +116,11 @@ router.post("/register", idempotent, authLimiter, uploadPhoto, async (req, res, 
     if (!member) return res.status(500).json({ error: "Could not allocate a PC number." });
     await writeAudit({ action: "REGISTER", actorPc: member.pcNumber, targetPc: member.pcNumber, meta: { pathway: data.pathway } });
     const { token, expiresIn } = signToken(member, { rememberMe: false });
-    // Generate referral code + award welcome points
-try {
+    // Generate referral code + award welcome points (once, at registration)
+    try {
       const refCode = generateReferralCode(member.pcNumber);
       await prisma.member.update({ where: { id: member.id }, data: { referralCode: refCode } });
+      member.referralCode = refCode;
       await awardPoints(member.id, POINT_VALUES.joined, "joined");
       if (req.body.referralCode) {
         await processReferral(req.body.referralCode, member.id);
@@ -178,15 +161,15 @@ router.post("/login", authLimiter, async (req, res, next) => {
       },
     });
     await writeAudit({ action: "LOGIN", actorPc: member.pcNumber, targetPc: member.pcNumber, meta: { rememberMe: !!rememberMe } });
-    // Generate referral code + award welcome points
-try {
-      const refCode = generateReferralCode(member.pcNumber);
-      await prisma.member.update({ where: { id: member.id }, data: { referralCode: refCode } });
-      await awardPoints(member.id, POINT_VALUES.joined, "joined");
-      if (req.body.referralCode) {
-        await processReferral(req.body.referralCode, member.id);
-      }
-    } catch (err) { console.error("[register points]", err); }
+    // Backfill a referral code for members created before referrals existed.
+    // (Welcome points and referral credit are awarded once, at registration — not on every login.)
+    if (!member.referralCode) {
+      try {
+        const refCode = generateReferralCode(member.pcNumber);
+        await prisma.member.update({ where: { id: member.id }, data: { referralCode: refCode } });
+        member.referralCode = refCode;
+      } catch (err) { console.error("[login referral code]", err); }
+    }
 
     const { pinHash: _ph, resetToken: _rt, resetExpires: _re, totpSecret: _ts, ...safe } = member;
     res.json({ token, expiresIn, member: safe });
@@ -231,15 +214,15 @@ router.post("/mfa/verify", mfaLimiter, async (req, res, next) => {
       },
     });
     await writeAudit({ action: "LOGIN_MFA", actorPc: member.pcNumber, targetPc: member.pcNumber, meta: { usedBackup: !!backupMatch } });
-    // Generate referral code + award welcome points
-try {
-      const refCode = generateReferralCode(member.pcNumber);
-      await prisma.member.update({ where: { id: member.id }, data: { referralCode: refCode } });
-      await awardPoints(member.id, POINT_VALUES.joined, "joined");
-      if (req.body.referralCode) {
-        await processReferral(req.body.referralCode, member.id);
-      }
-    } catch (err) { console.error("[register points]", err); }
+    // Backfill a referral code for members created before referrals existed.
+    // (Welcome points and referral credit are awarded once, at registration — not on every login.)
+    if (!member.referralCode) {
+      try {
+        const refCode = generateReferralCode(member.pcNumber);
+        await prisma.member.update({ where: { id: member.id }, data: { referralCode: refCode } });
+        member.referralCode = refCode;
+      } catch (err) { console.error("[login referral code]", err); }
+    }
 
     const { pinHash: _ph, resetToken: _rt, resetExpires: _re, totpSecret: _ts, ...safe } = member;
     res.json({ token, expiresIn, member: safe, usedBackup: !!backupMatch });

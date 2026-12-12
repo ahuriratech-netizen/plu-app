@@ -1,16 +1,25 @@
 import prisma from "../lib/prisma.js";
+import { awardPoints, POINT_VALUES } from "../lib/points.js";
 
+// Backfill the one-time "joined" welcome bonus for active members who never got it
+// (e.g. members created before gamification existed, or by seed/bulk import).
+// Idempotent: a member with a "joined" PointTransaction is never awarded again.
 export async function pointsWorker() {
   try {
-    const pending = await prisma.member.findMany({ where: { status: "VERIFIED", points: { lt: 10 } }, take: 100 });
+    const pending = await prisma.member.findMany({
+      where: { status: "ACTIVE", pointHistory: { none: { reason: "joined" } } },
+      select: { id: true },
+      take: 100,
+    });
     for (const m of pending) {
-      await prisma.point.create({ data: { memberId: m.id, amount: 10, reason: "Welcome bonus", awardedBy: "SYSTEM" } });
-      await prisma.member.update({ where: { id: m.id }, data: { points: { increment: 10 } } });
+      await awardPoints(m.id, POINT_VALUES.joined, "joined", { source: "backfill" });
     }
-    console.log(`[pointsWorker] awarded to ${pending.length} members`);
+    if (pending.length) console.log(`[pointsWorker] awarded welcome bonus to ${pending.length} members`);
   } catch (e) { console.error("[pointsWorker]", e.message); }
 }
+
 export function startPointsWorker() {
   pointsWorker();
-  setInterval(pointsWorker, 10 * 60 * 1000);
+  const t = setInterval(pointsWorker, 10 * 60 * 1000);
+  t.unref?.();
 }

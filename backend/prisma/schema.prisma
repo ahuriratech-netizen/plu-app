@@ -61,22 +61,27 @@ model Member {
   createdAt     DateTime           @default(now())
   updatedAt     DateTime           @default(now()) @updatedAt
 
-  endorsements      Endorsement[]
-  reviewsReceived   ReviewDecision[]   @relation("memberReviews")
-  reviewsGiven      ReviewDecision[]   @relation("reviewerDecisions")
-  consents          Consent[]
-  correctionTickets CorrectionTicket[]
-  pushSubscriptions PushSubscription[]
-  sessions          Session[]
-  backupCodes       BackupCode[]
-  notifications     Notification[]
+  endorsements           Endorsement[]
+  reviewsReceived        ReviewDecision[]        @relation("memberReviews")
+  reviewsGiven           ReviewDecision[]        @relation("reviewerDecisions")
+  consents               Consent[]
+  correctionTickets      CorrectionTicket[]
+  pushSubscriptions      PushSubscription[]
+  sessions               Session[]
+  backupCodes            BackupCode[]
+  notifications          Notification[]
+  userRoles              UserRole[]
+  caseTransitions        CaseTransition[]
+  caseAssignments        CaseAssignment[]
+  notificationPreference NotificationPreference?
+  notificationLogs       NotificationLog[]
+  trainingCompletions    TrainingCompletion[]
 
   @@index([status])
   @@index([identityNumber])
   @@index([alternatePhone])
   @@index([region])
   @@index([role])
-  trainingCompletions TrainingCompletion[]
 }
 
 model Session {
@@ -194,8 +199,8 @@ model ReviewDecision {
 }
 
 model CorruptionReport {
-  id                  String         @id @default(cuid())
-  trackingCode        String         @unique
+  id                  String           @id @default(cuid())
+  trackingCode        String           @unique
   category            String
   description         String
   location            String
@@ -203,25 +208,27 @@ model CorruptionReport {
   reporterName        String?
   reporterPhone       String?
   reporterNin         String?
-  isAnonymous         Boolean        @default(false)
+  isAnonymous         Boolean          @default(false)
   evidenceNote        String?
   evidencePath        String?
-  status              String         @default("RECEIVED")
-  stage               String         @default("RECEIVED")
+  status              String           @default("RECEIVED")
+  stage               String           @default("RECEIVED")
   budgetReference     String?
   courtCaseNumber     String?
   courtName           String?
   investigationAgency String?
   investigator        String?
-  isPublicShamed      Boolean        @default(false)
+  isPublicShamed      Boolean          @default(false)
   legalDecision       String?
   legalNotes          String?
   prosecutionOffice   String?
   verdict             String?
   verdictNotes        String?
-  createdAt           DateTime       @default(now())
-  updatedAt           DateTime       @default(now()) @updatedAt
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @default(now()) @updatedAt
   evidence            CaseEvidence[]
+  transitions         CaseTransition[]
+  assignments         CaseAssignment[]
 
   @@index([status])
   @@index([stage])
@@ -372,66 +379,68 @@ model PointTransaction {
   @@index([createdAt])
   @@index([reason])
 }
+
 // ============================================================
 // Training Center models (added 2026-12-09)
 // ============================================================
 
 model TrainingModule {
-  id          String   @id @default(cuid())
-  key         String   @unique
+  id          String               @id @default(cuid())
+  key         String               @unique
   title       String
   description String
-  icon        String   @default("📚")
-  level       String   @default("basic")
-  order       Int      @default(0)
-  published   Boolean  @default(true)
+  icon        String               @default("📚")
+  level       String               @default("basic")
+  order       Int                  @default(0)
+  published   Boolean              @default(true)
   lessons     TrainingLesson[]
   completions TrainingCompletion[]
-  createdAt   DateTime @default(now())
+  createdAt   DateTime             @default(now())
 
   @@index([order])
 }
 
 model TrainingLesson {
-  id          String   @id @default(cuid())
-  moduleId    String
-  module      TrainingModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
-  title       String
-  content     String
-  videoUrl    String?
-  order       Int      @default(0)
-  questions   TrainingQuestion[]
-  createdAt   DateTime @default(now())
+  id        String             @id @default(cuid())
+  moduleId  String
+  module    TrainingModule     @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  title     String
+  content   String
+  videoUrl  String?
+  order     Int                @default(0)
+  questions TrainingQuestion[]
+  createdAt DateTime           @default(now())
 
   @@index([moduleId])
 }
 
 model TrainingQuestion {
-  id          String   @id @default(cuid())
-  lessonId    String
-  lesson      TrainingLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
-  question    String
-  options     Json
-  correctIdx  Int
-  order       Int      @default(0)
+  id         String         @id @default(cuid())
+  lessonId   String
+  lesson     TrainingLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  question   String
+  options    Json
+  correctIdx Int
+  order      Int            @default(0)
 }
 
 model TrainingCompletion {
-  id          String   @id @default(cuid())
-  memberId    String
-  member      Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
-  moduleId    String
-  module      TrainingModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
-  score       Int
-  total       Int
-  passed      Boolean  @default(false)
-  certificateCode String? @unique
-  completedAt DateTime @default(now())
+  id              String         @id @default(cuid())
+  memberId        String
+  member          Member         @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  moduleId        String
+  module          TrainingModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  score           Int
+  total           Int
+  passed          Boolean        @default(false)
+  certificateCode String?        @unique
+  completedAt     DateTime       @default(now())
 
   @@unique([memberId, moduleId])
   @@index([memberId])
   @@index([moduleId])
 }
+
 // ---- New models for Phase 4-10 ----
 model ElectionVote {
   id          String   @id @default(cuid())
@@ -439,6 +448,7 @@ model ElectionVote {
   candidateId String
   position    String
   createdAt   DateTime @default(now())
+
   @@unique([voterId, position])
 }
 
@@ -461,20 +471,20 @@ model PhoneBankCall {
 }
 
 model Reward {
-  id         String   @id @default(cuid())
-  name       String
-  pointsCost Int
+  id          String   @id @default(cuid())
+  name        String
+  pointsCost  Int
   description String?
-  active     Boolean  @default(true)
-  createdAt  DateTime @default(now())
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
 }
 
 model Poll {
-  id        String   @id @default(cuid())
+  id        String       @id @default(cuid())
   question  String
-  active    Boolean  @default(true)
+  active    Boolean      @default(true)
   options   PollOption[]
-  createdAt DateTime @default(now())
+  createdAt DateTime     @default(now())
 }
 
 model PollOption {
@@ -490,6 +500,8 @@ model PollVote {
   optionId  String
   voterId   String
   createdAt DateTime @default(now())
+
+  @@unique([pollId, voterId])
 }
 
 model Story {
@@ -507,14 +519,6 @@ model SocialPost {
   createdAt DateTime @default(now())
 }
 
-
-
-
-
-
-
-
-
 model Nomination {
   id          String   @id @default(cuid())
   nomineeId   String
@@ -524,17 +528,17 @@ model Nomination {
 }
 
 model ConflictDeclaration {
-  id           String   @id @default(cuid())
-  memberId     String
-  description  String
-  createdAt    DateTime @default(now())
+  id          String   @id @default(cuid())
+  memberId    String
+  description String
+  createdAt   DateTime @default(now())
 }
 
 model RetentionPolicy {
-  id          String   @id @default(cuid())
-  model       String
+  id            String   @id @default(cuid())
+  model         String
   retentionDays Int
-  createdAt   DateTime @default(now())
+  createdAt     DateTime @default(now())
 }
 
 model PasskeyCredential {
@@ -543,4 +547,111 @@ model PasskeyCredential {
   credentialId String   @unique
   publicKey    String
   createdAt    DateTime @default(now())
+}
+
+// ============================================================
+// RBAC (used by middleware/permissions.js and prisma/seed-rbac.js)
+// ============================================================
+
+model Role {
+  id              String           @id @default(cuid())
+  name            String           @unique
+  description     String?
+  isSystem        Boolean          @default(false)
+  createdAt       DateTime         @default(now())
+  rolePermissions RolePermission[]
+  userRoles       UserRole[]
+}
+
+model Permission {
+  id              String           @id @default(cuid())
+  name            String           @unique
+  resource        String
+  action          String
+  description     String?
+  rolePermissions RolePermission[]
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model UserRole {
+  id         String   @id @default(cuid())
+  memberId   String
+  roleId     String
+  member     Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  role       Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  assignedAt DateTime @default(now())
+
+  @@unique([memberId, roleId])
+  @@index([memberId])
+}
+
+// ============================================================
+// Case workflow (used by routes/cases.js)
+// ============================================================
+
+model CaseTransition {
+  id        String           @id @default(cuid())
+  caseId    String
+  case      CorruptionReport @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  fromStage String
+  toStage   String
+  actorId   String
+  actor     Member           @relation(fields: [actorId], references: [id])
+  reason    String?
+  createdAt DateTime         @default(now())
+
+  @@index([caseId])
+}
+
+model CaseAssignment {
+  id         String           @id @default(cuid())
+  caseId     String
+  case       CorruptionReport @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  memberId   String
+  member     Member           @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  role       String
+  assignedAt DateTime         @default(now())
+  releasedAt DateTime?
+
+  @@index([caseId])
+  @@index([memberId])
+}
+
+// ============================================================
+// Notification dispatcher (used by lib/notifications.js)
+// ============================================================
+
+model NotificationPreference {
+  id        String   @id @default(cuid())
+  memberId  String   @unique
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  email     Boolean  @default(true)
+  push      Boolean  @default(true)
+  sms       Boolean  @default(false)
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
+model NotificationLog {
+  id        String   @id @default(cuid())
+  memberId  String?
+  member    Member?  @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  channel   String
+  event     String
+  recipient String?
+  subject   String?
+  body      String?
+  status    String
+  errorMsg  String?
+  createdAt DateTime @default(now())
+
+  @@index([memberId])
+  @@index([event])
 }

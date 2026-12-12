@@ -1,4 +1,5 @@
 import path from "path";
+import { fileURLToPath } from "url";
 import express from "express";
 import liveVideoRoutes from "./routes/liveVideo.js";
 import sewaSelfieRoutes from "./routes/sewaSelfie.js";
@@ -112,35 +113,10 @@ import { startPointsWorker } from "./workers/pointsWorker.js";
 
 const app = express();
 
-// Serve uploaded files (photos live in uploads/photos/)
-app.use("/api/sms", smsRoutes);
-app.use("/api/phoneBank", phoneBankRoutes);
-app.use("/api/ussd", ussdRoutes);
-app.use("/api/canvassing", canvassingRoutes);
-app.use("/api/passkey", passkeyRoutes);
-app.use("/api/nominations", nominationsRoutes);
-app.use("/api/fieldOps", fieldOpsRoutes);
-app.use("/api/whatsapp", whatsappRoutes);
-app.use("/api/policyVoting", policyVotingRoutes);
-app.use("/api/stories", storiesRoutes);
-app.use("/api/donations", donationsRoutes);
-app.use("/api/photos", photosRoutes);
-app.use("/api/social", socialRoutes);
-app.use("/api/polls", pollsRoutes);
-app.use("/api/referrals", referralsRoutes);
-app.use("/api/elections", electionsRoutes);
-app.use("/api/rewards", rewardsRoutes);
-app.use("/api/contentStudio", contentStudioRoutes);
-app.use("/api/coi", coiRoutes);
-app.use("/api/eballot", eballotRoutes);
-app.use("/api/retention", retentionRoutes);
-app.use("/api/leaderboard", leaderboardRoutes);
-app.use("/api/delegates", delegatesRoutes);
-app.use("/api/sewaSelfie", sewaSelfieRoutes);
-app.use("/api/liveVideo", liveVideoRoutes);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const FRONTEND_DIST = path.resolve(__dirname, "../../frontend/dist");
 
+// Serve uploaded files (photos live in uploads/photos/)
 app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 
 // Trust the first proxy hop (Render / nginx / Cloudflare).
@@ -194,14 +170,6 @@ app.use(express.json({ limit: "10mb" }));
 
 // Rate limiting (15 Security) 200 requests per 15 minutes per IP
 
-// Strict limiter for auth endpoints (5 attempts per 15 min per IP)
-const authStrictLimiter = rateLimit({
- windowMs: 15 * 60 * 1000,
- max: 5,
- message: { error: "Too many attempts. Try again in 15 minutes." },
- standardHeaders: true,
- legacyHeaders: false,
-});
 const limiter = rateLimit({
  windowMs: 15 * 60 * 1000,
  max: 200,
@@ -280,8 +248,34 @@ app.use("/api/training", trainingRoutes);
 
 app.use("/api/search", searchRoutes);
 
+// Feature modules — mounted AFTER helmet/cors/json/rate-limit so they get body parsing and protection
+app.use("/api/sms", smsRoutes);
+app.use("/api/phoneBank", phoneBankRoutes);
+app.use("/api/ussd", ussdRoutes);
+app.use("/api/canvassing", canvassingRoutes);
+app.use("/api/passkey", passkeyRoutes);
+app.use("/api/nominations", nominationsRoutes);
+app.use("/api/fieldOps", fieldOpsRoutes);
+app.use("/api/whatsapp", whatsappRoutes);
+app.use("/api/policyVoting", policyVotingRoutes);
+app.use("/api/stories", storiesRoutes);
+app.use("/api/donations", donationsRoutes);
+app.use("/api/photos", photosRoutes);
+app.use("/api/social", socialRoutes);
+app.use("/api/polls", pollsRoutes);
+app.use("/api/referrals", referralsRoutes);
+app.use("/api/elections", electionsRoutes);
+app.use("/api/rewards", rewardsRoutes);
+app.use("/api/contentStudio", contentStudioRoutes);
+app.use("/api/coi", coiRoutes);
+app.use("/api/eballot", eballotRoutes);
+app.use("/api/retention", retentionRoutes);
+app.use("/api/leaderboard", leaderboardRoutes);
+app.use("/api/delegates", delegatesRoutes);
+app.use("/api/sewaSelfie", sewaSelfieRoutes);
+app.use("/api/liveVideo", liveVideoRoutes);
 
-// Global error handler
+
 startPointsWorker();
 
 
@@ -292,6 +286,8 @@ app.get(/^(?!\/api|\/uploads).*/, (_req, res) => {
   res.sendFile(path.join(FRONTEND_DIST, "index.html"));
 });
 // ---- End SPA block ----
+
+// Global error handler
 app.use((err, _req, res, _next) => {
  if (err?.name === "ZodError") {
  return res.status(400).json({ error: "Validation failed", details: err.issues });

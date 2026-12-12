@@ -1,7 +1,11 @@
 ﻿import { Router } from "express";
 import { z } from "zod";
 import prisma from "../lib/prisma.js";
-import { requireAuth } from "../middleware/auth.js";
+import { requireAuth, requireCapability } from "../middleware/auth.js";
+import bcrypt from "bcryptjs";
+import crypto from "crypto";
+import { generatePcNumber } from "../lib/pcNumber.js";
+import { DISTRICT_REGION } from "../data/regions.js";
 import { writeAudit } from "../lib/audit.js";
 import { deleteUpload } from "../lib/uploads.js";
 import fs from "fs";
@@ -129,7 +133,7 @@ router.get("/me", requireAuth, async (req, res, next) => {
 });
 
 // ---------------------------------------------------------------------------
-// PATCH /api/members/me â€” Self-service profile editing (no admin gate)
+// PATCH /api/members/me — Self-service profile editing (no admin gate)
 // ---------------------------------------------------------------------------
 router.patch("/me", requireAuth, async (req, res, next) => {
   try {
@@ -283,11 +287,14 @@ router.get("/me/assistance", requireAuth, async (req, res) => {
     }),
     prisma.endorsement.findMany({
       where: { assistedBy: helperPc },
-      select: { id: true, name: true, createdAt: true },
+      select: { id: true, firstName: true, lastName: true, createdAt: true },
       orderBy: { createdAt: "desc" },
     }),
   ]);
-  res.json({ registrations, endorsements });
+  res.json({
+    registrations,
+    endorsements: endorsements.map(e => ({ id: e.id, name: [e.firstName, e.lastName].filter(Boolean).join(" "), createdAt: e.createdAt })),
+  });
 });
 
 // GET /api/members/stats
@@ -310,7 +317,7 @@ router.get("/stats", async (_req, res) => {
 });
 
 
-// GET /api/members/me/activity â€” recent audit entries for this member
+// GET /api/members/me/activity — recent audit entries for this member
 router.get("/me/activity", requireAuth, async (req, res, next) => {
   try {
     const pc = req.member.pcNumber;
@@ -325,7 +332,7 @@ router.get("/me/activity", requireAuth, async (req, res, next) => {
 });
 
 
-// GET /api/members/me/card.pdf â€” printable PLU card (front + back)
+// GET /api/members/me/card.pdf — printable PLU card (front + back)
 router.get("/me/card.pdf", requireAuth, async (req, res, next) => {
   try {
     const m = req.member;
@@ -341,7 +348,7 @@ router.get("/me/card.pdf", requireAuth, async (req, res, next) => {
     const initials = m.name.split(" ").map(s => s[0]).slice(0, 2).join("").toUpperCase();
 
     const html = `<!doctype html>
-<html><head><meta charset="utf-8"><title>PLU Card â€” ${m.pcNumber}</title>
+<html><head><meta charset="utf-8"><title>PLU Card — ${m.pcNumber}</title>
 <style>
   @page { size: A6; margin: 0; }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -489,7 +496,7 @@ router.get("/me/card.pdf", requireAuth, async (req, res, next) => {
 
   <div class="photo-box">
     ${photoUrl ? `<img src="${photoUrl}" alt="" />` : `<div class="photo-placeholder">${initials}</div>`}
-    <div class="photo-badge">${m.photoStatus === "APPROVED" ? "âœ“ Verified" : "Pending"}</div>
+    <div class="photo-badge">${m.photoStatus === "APPROVED" ? "✓ Verified" : "Pending"}</div>
   </div>
 
   <div class="info">
@@ -503,7 +510,7 @@ router.get("/me/card.pdf", requireAuth, async (req, res, next) => {
     </div>
     <div class="field">
       <div class="field-label">District</div>
-      <div class="field-value small">${m.location || "â€”"}</div>
+      <div class="field-value small">${m.location || "—"}</div>
     </div>
   </div>
 
@@ -530,15 +537,15 @@ router.get("/me/card.pdf", requireAuth, async (req, res, next) => {
   <div class="back-content">
     <h3>Verify this card</h3>
     <p>Scan the QR code on the front, or visit <strong>plu-mobi.test/verify</strong> and enter the PC number below.</p>
-    <div class="barcode">${m.pcNumber} Â· ${m.name.replace(/[^A-Z]/gi, "").toUpperCase()}</div>
+    <div class="barcode">${m.pcNumber} · ${m.name.replace(/[^A-Z]/gi, "").toUpperCase()}</div>
 
     <h3 style="margin-top: 2mm;">Member details</h3>
-    <p>${m.pathway === "DIASPORA" ? "Diaspora Â· " + (m.country || "â€”") : [m.subCounty, m.region].filter(Boolean).join(" Â· ") || "â€”"}</p>
+    <p>${m.pathway === "DIASPORA" ? "Diaspora · " + (m.country || "—") : [m.subCounty, m.region].filter(Boolean).join(" · ") || "—"}</p>
     <p class="contact">For support: support@plu-mobi.test</p>
   </div>
 
   <div class="back-footer">
-    <div>Serial Â· ${m.pcNumber.replace("PC-", "PLU-")}-${new Date(m.createdAt).getFullYear()}</div>
+    <div>Serial · ${m.pcNumber.replace("PC-", "PLU-")}-${new Date(m.createdAt).getFullYear()}</div>
     <div class="serial">${m.pcNumber}</div>
   </div>
 </div>
@@ -553,13 +560,13 @@ export default router;
 
 // === F1: Bulk member import + export ===
 router.get("/bulk-template", (_req, res) => {
-  const csv = "name,phone,email,district,role\nJohn Doe,0700000000,john@example.com,Kampala,MEMBER\n";
+  const csv = "name,phone,email,district,role\nJohn Doe,0700000000,john@example.com,Kampala,CADRE\n";
   res.setHeader("Content-Type", "text/csv");
   res.setHeader("Content-Disposition", "attachment; filename=member-import-template.csv");
   res.send(csv);
 });
 
-router.post("/bulk-import/preview", requireAuth, upload.single("file"), async (req, res) => {
+router.post("/bulk-import/preview", requireAuth, requireCapability("isAdmin"), upload.single("file"), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: "No file uploaded" });
     const rows = parse(req.file.buffer.toString("utf8"), { columns: true, skip_empty_lines: true, trim: true });
@@ -582,7 +589,7 @@ router.post("/bulk-import/preview", requireAuth, upload.single("file"), async (r
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-router.post("/bulk-import", requireAuth, upload.single("file"), async (req, res) => {
+router.post("/bulk-import", requireAuth, requireCapability("isAdmin"), upload.single("file"), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: "No file uploaded" });
     const merge = req.body.merge === "true";
@@ -597,14 +604,25 @@ router.post("/bulk-import", requireAuth, upload.single("file"), async (req, res)
         if (merge) {
           await prisma.member.update({
             where: { id: existing.id },
-            data: { name: name || existing.name, email: email || existing.email, district: district || existing.district, role: role || existing.role },
+            data: { name: name || existing.name, email: email || existing.email, location: district || existing.location, region: (district && DISTRICT_REGION[district]) || existing.region, role: role || existing.role },
           });
           results.updated++;
         } else { results.skipped++; }
         continue;
       }
+      // Imported members get a random PIN; they set their own via "Forgot PIN".
+      const pinHash = await bcrypt.hash(crypto.randomBytes(16).toString("hex"), Number(process.env.PIN_SALT_ROUNDS || 12));
       await prisma.member.create({
-        data: { name, phone, email: email || null, district: district || null, role: role || "MEMBER", status: "PENDING", memberNo: `PC-${Date.now()}-${i}` },
+        data: {
+          pcNumber: await generatePcNumber(),
+          name, phone, email: email || null,
+          pathway: "UGANDA",
+          location: district || "Unknown",
+          region: (district && DISTRICT_REGION[district]) || null,
+          role: role || "CADRE",
+          status: "TENTATIVE",
+          pinHash,
+        },
       });
       results.created++;
     }
@@ -612,19 +630,20 @@ router.post("/bulk-import", requireAuth, upload.single("file"), async (req, res)
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-router.get("/export", requireAuth, async (req, res) => {
+router.get("/export", requireAuth, requireCapability("isAdmin"), async (req, res) => {
   try {
     const { district, role, status } = req.query;
     const where = {};
-    if (district) where.district = district;
+    if (district) where.location = district;
     if (role) where.role = role;
     if (status) where.status = status;
     const members = await prisma.member.findMany({
       where,
       orderBy: { createdAt: "desc" },
-      select: { memberNo: true, name: true, phone: true, email: true, district: true, role: true, status: true, points: true, createdAt: true },
+      select: { pcNumber: true, name: true, phone: true, email: true, location: true, role: true, status: true, points: true, createdAt: true },
     });
-    const csv = stringify(members, { header: true, columns: ["memberNo","name","phone","email","district","role","status","points","createdAt"] });
+    const rows = members.map(m => ({ ...m, district: m.location, createdAt: m.createdAt.toISOString() }));
+    const csv = stringify(rows, { header: true, columns: ["pcNumber","name","phone","email","district","role","status","points","createdAt"] });
     res.setHeader("Content-Type", "text/csv");
     res.setHeader("Content-Disposition", `attachment; filename=members-export-${Date.now()}.csv`);
     res.send(csv);

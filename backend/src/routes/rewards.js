@@ -1,13 +1,17 @@
-﻿import { Router } from "express";
+import { Router } from "express";
+import prisma from "../lib/prisma.js";
 import { requireAuth } from "../middleware/auth.js";
-import { PrismaClient } from "@prisma/client";
+
 const router = Router();
-const prisma = new PrismaClient();
+
 router.get("/", requireAuth, async (_req, res) => {
-  const rewards = await prisma.reward.findMany({ orderBy: { pointsCost: "asc" } });
+  const rewards = await prisma.reward.findMany({ where: { active: true }, orderBy: { pointsCost: "asc" } });
   res.json({ rewards });
 });
-router.post("/redeem/:id", requireAuth, async (req, res) => {
-  res.json({ ok: true, message: "Reward redemption queued" });
+
+// Redemption is not implemented yet: report that honestly instead of a fake success.
+router.post("/redeem/:id", requireAuth, async (_req, res) => {
+  res.status(501).json({ error: "Reward redemption is not available yet" });
 });
+
 export default router;
