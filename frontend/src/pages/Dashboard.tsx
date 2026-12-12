@@ -1,11 +1,11 @@
-﻿import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { PageHeader } from "../components/ui/PageHeader";
 import { AlertTriangle, ShieldCheck, User, Activity, Award, MapPin, ChevronRight, FileWarning } from "lucide-react";
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const user = useAuth((state: any) => state.user);
+  const user = useAuth((state: any) => state.member);
 
   return (
     <PageHeader title="Home" description="PLU Dashboard">
