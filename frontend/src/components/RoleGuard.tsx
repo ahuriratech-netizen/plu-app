@@ -21,9 +21,11 @@ export const ROLE_HIERARCHY: Record<string, number> = {
  */
 export function getUserRole(member: any): string {
   if (!member) return "MEMBER";
-  if (member.role && ROLE_HIERARCHY[member.role]) return member.role;
+  // Capability flags win: every member has a base role (usually "CADRE"),
+  // so checking member.role first would hide admin/reviewer access.
   if (member.isAdmin) return "SUPER_ADMIN";
-  if (member.isReviewer) return "REVIEWER";
+  if (member.isReviewer && !(ROLE_HIERARCHY[member.role] > ROLE_HIERARCHY.REVIEWER)) return "REVIEWER";
+  if (member.role && ROLE_HIERARCHY[member.role]) return member.role;
   return "MEMBER";
 }
 
