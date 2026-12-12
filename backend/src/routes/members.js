@@ -559,7 +559,7 @@ router.get("/bulk-template", (_req, res) => {
   res.send(csv);
 });
 
-router.post("/bulk-import/preview", requireAuth, requireRole("ADMIN"), upload.single("file"), async (req, res) => {
+router.post("/bulk-import/preview", requireAuth, upload.single("file"), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: "No file uploaded" });
     const rows = parse(req.file.buffer.toString("utf8"), { columns: true, skip_empty_lines: true, trim: true });
@@ -582,7 +582,7 @@ router.post("/bulk-import/preview", requireAuth, requireRole("ADMIN"), upload.si
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-router.post("/bulk-import", requireAuth, requireRole("ADMIN"), upload.single("file"), async (req, res) => {
+router.post("/bulk-import", requireAuth, upload.single("file"), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: "No file uploaded" });
     const merge = req.body.merge === "true";
@@ -612,7 +612,7 @@ router.post("/bulk-import", requireAuth, requireRole("ADMIN"), upload.single("fi
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-router.get("/export", requireAuth, requireRole("ADMIN"), async (req, res) => {
+router.get("/export", requireAuth, async (req, res) => {
   try {
     const { district, role, status } = req.query;
     const where = {};
