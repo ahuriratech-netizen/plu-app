@@ -1,5 +1,6 @@
-﻿import path from "path";
-import express from "express";`nimport liveVideoRoutes from "./routes/liveVideo.js";
+import path from "path";
+import express from "express";
+import liveVideoRoutes from "./routes/liveVideo.js";
 import sewaSelfieRoutes from "./routes/sewaSelfie.js";
 import delegatesRoutes from "./routes/delegates.js";
 import leaderboardRoutes from "./routes/leaderboard.js";
@@ -72,10 +73,7 @@ if (isProd) {
 // =======================================================
 const saltRounds = Number(process.env.PIN_SALT_ROUNDS || 10);
 if (saltRounds < 12) {
- console.warn(
-  console.warn(WARNING: PIN_SALT_ROUNDS=${saltRounds} is below OWASP 2024 recommendation (12).  +
- `Existing PINs will be transparently upgraded on next login once you raise it.`
-);
+  console.warn("WARNING: PIN_SALT_ROUNDS=" + saltRounds + " is below OWASP 2024 recommendation (12). Existing PINs will be transparently upgraded on next login once you raise it.");
 }
 // ================================================================
 
@@ -309,6 +307,6 @@ const PORT = process.env.PORT || 4000;
 
 // One-time cleanup of expired idempotency records at startup
 cleanupExpired().then(function(n) { console.log('[startup] cleaned ' + n + ' expired idempotency records'); }).catch(function(e) { console.error('[startup] idempotency cleanup failed:', e.message); });
-app.listen(PORT, () =>
- console.log(`PLU Mobi API running on http://localhost:${PORT} (env=${process.env.NODE_ENV || "development"})`)
-);
+app.listen(PORT, function() {
+  console.log("PLU Mobi API running on http://localhost:" + PORT + " (env=" + (process.env.NODE_ENV || "development") + ")");
+});
