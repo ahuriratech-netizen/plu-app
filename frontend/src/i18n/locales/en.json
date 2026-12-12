@@ -1,4 +1,4 @@
-﻿{
+{
     "common":  {
                    "appName":  "PLU Mobi",
                    "tagline":  "Patriotic League of Uganda",
@@ -40,6 +40,7 @@
                  "pinPlaceholder":  "Enter 6-digit PIN",
                  "errors":  {
                                 "identifierRequired":  "Enter your PC number or phone",
+                                "consentRequired":  "You must accept the Terms and Privacy Policy",
                                 "invalidCredentials":  "Wrong PC number or PIN",
                                 "invalidEmail":  "Enter a valid email address",
                                 "network":  "Network error. Check your connection.",
