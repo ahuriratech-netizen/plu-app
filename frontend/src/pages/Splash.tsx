@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth, requestReset, confirmReset, register as apiRegister } from "../lib/auth";
 import { useTranslation } from "react-i18next";
+import { PLU } from "../data/plu";
 import UgandaLocationSelect, { type UgandaLocation } from "../components/UgandaLocationSelect";
 import DiasporaLocationSelect, { type DiasporaLocation } from "../components/DiasporaLocationSelect";
 import {
@@ -359,6 +360,26 @@ export default function Splash() {
               <p className="text-sm text-white/60 leading-relaxed max-w-xs">
                 Sign in to manage your membership, verify cadres, and stay connected with the movement.
               </p>
+              <div className="mt-4 max-w-xs rounded-2xl border border-plu-yellow/40 bg-black/40 backdrop-blur-md p-4">
+                <p className="text-xs font-black text-plu-yellow uppercase tracking-wider">{PLU.motto}</p>
+                <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
+                  <div>
+                    <dt className="sr-only">Registered Patriotic Cadres</dt>
+                    <dd className="text-base font-black text-white">{PLU.stats.cadres.toLocaleString("en-US")}+</dd>
+                    <dd className="text-[9px] text-white/60 uppercase tracking-wide">Cadres</dd>
+                  </div>
+                  <div>
+                    <dt className="sr-only">Endorsement signatures</dt>
+                    <dd className="text-base font-black text-white">{(PLU.stats.endorsements / 1_000_000).toFixed(1)}M</dd>
+                    <dd className="text-[9px] text-white/60 uppercase tracking-wide">Endorsements</dd>
+                  </div>
+                  <div>
+                    <dt className="sr-only">Membership fee</dt>
+                    <dd className="text-base font-black text-white">Free</dd>
+                    <dd className="text-[9px] text-white/60 uppercase tracking-wide">Membership</dd>
+                  </div>
+                </dl>
+              </div>
             </div>
 
             <div className="px-6 pb-8" style={{ animation: "slideUp 0.8s ease-out 0.4s both" }}>
