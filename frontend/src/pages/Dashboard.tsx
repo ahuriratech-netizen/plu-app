@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { PageHeader } from "../components/ui/PageHeader";
+import { PLU } from "../data/plu";
 import { AlertTriangle, ShieldCheck, User, Activity, Award, MapPin, ChevronRight, FileWarning } from "lucide-react";
 
 export default function Dashboard() {
@@ -58,27 +59,22 @@ export default function Dashboard() {
         <div className="grid grid-cols-2 gap-3 mb-6">
           <div className="flex flex-col items-start p-4 bg-white border border-gray-200 rounded-xl">
             <Activity className="w-5 h-5 text-[#E5B800] mb-2" />
-            <span className="text-lg font-black text-gray-900">4</span>
-            <span className="text-xs text-gray-500">Active Reports</span>
+            <span className="text-lg font-black text-gray-900">{PLU.stats.cadres.toLocaleString("en-US")}+</span>
+            <span className="text-xs text-gray-500">Patriotic Cadres</span>
           </div>
-          <div className="flex flex-col items-start p-4 bg-white border border-gray-200 rounded-xl">
+          <button onClick={() => navigate("/settings")} className="flex flex-col items-start p-4 bg-white border border-gray-200 rounded-xl text-left">
             <User className="w-5 h-5 text-[#E5B800] mb-2" />
             <span className="text-lg font-black text-gray-900">Profile</span>
             <span className="text-xs text-gray-500">Manage Account</span>
-          </div>
+          </button>
         </div>
 
         {/* RECENT ACTIVITY */}
         <div className="bg-white border border-gray-200 rounded-xl p-4 mb-4">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-bold text-gray-900">Recent Activity</h3>
-            <span className="text-xs text-[#E5B800] font-bold">View All</span>
-          </div>
-          <div className="flex flex-col gap-3">
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-full bg-green-50 flex items-center justify-center shrink-0"><ShieldCheck size={14} className="text-green-600" /></div>
-              <div><p className="text-sm font-medium text-gray-900">You verified 3 members today</p><p className="text-xs text-gray-500">2 hours ago</p></div>
-            </div>
+          <h3 className="text-sm font-bold text-gray-900 mb-4">Recent Activity</h3>
+          <div className="text-center py-4">
+            <p className="text-sm font-medium text-gray-900">No activity yet</p>
+            <p className="text-xs text-gray-500">Your actions will appear here</p>
           </div>
         </div>
       </div>
