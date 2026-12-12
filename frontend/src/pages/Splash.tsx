@@ -335,7 +335,7 @@ export default function Splash() {
 
             <header className="flex items-center justify-between px-6 pt-6 pb-4">
               <div className="flex items-center gap-2">
-                <img src="/plu-logo-96.png" alt="PLU" className="w-8 h-8 rounded-full ring-2 ring-plu-yellow/40" />
+                <img src="/plu-lion-logo.png" alt="PLU" className="w-8 h-8 rounded-full ring-2 ring-plu-yellow/40" />
                 <div>
                   <p className="text-[10px] font-bold text-plu-yellow tracking-[0.25em] uppercase">PLU Mobi</p>
                   <p className="text-[9px] text-white/50 font-medium">v3.0 · Secure</p>
