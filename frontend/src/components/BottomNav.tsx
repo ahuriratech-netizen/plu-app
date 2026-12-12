@@ -33,11 +33,12 @@ export default function BottomNav() {
 
   const tabs = [
     { label: "Home", path: "/dashboard", icon: Home },
-    { label: "Members", path: "/members", icon: Users },
+    { label: "Members", path: "/members", icon: Users, adminOnly: true },
+    { label: "Admin", path: "/admin", icon: Shield, adminOnly: true },
     { label: "Report", path: "/corruption/report", icon: AlertTriangle, isRed: true },
     { label: "Settings", path: "/settings", icon: SettingsIcon },
     { label: "Theme", path: "action", icon: isDark ? Sun : Moon, isAction: true }
-  ];
+  ].filter(tab => !tab.adminOnly || isAdmin);
 
   return (
     <nav 
