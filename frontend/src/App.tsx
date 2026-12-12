@@ -18,6 +18,9 @@ const Officers = lazy(() => import("./pages/Officers"));
 const Verify = lazy(() => import("./pages/Verify"));
 const More = lazy(() => import("./pages/More"));
 const ConflictOfInterest = lazy(() => import("./pages/ConflictOfInterest"));
+const StaffDash = lazy(() => import("./pages/staff/StaffDash"));
+const ReviewQueue = lazy(() => import("./pages/staff/ReviewQueue"));
+const STAFF = ["SUPER_ADMIN", "PARTY_ADMIN", "REVIEWER"];
 const Admin = lazy(() => import("./pages/Admin"));
 const AdminApprovals = lazy(() => import("./pages/AdminApprovals"));
 const AdminAnalytics = lazy(() => import("./pages/AdminAnalytics"));
@@ -50,6 +53,13 @@ export default function App() {
           <Route path="/verify" element={<Verify />} />
           <Route path="/more" element={<More />} />
           <Route path="/conflict-of-interest" element={<ConflictOfInterest />} />
+          <Route path="/review" element={<Navigate to="/staff/review-queue" replace />} />
+          <Route path="/staff/review-queue" element={<RoleGuard allowedRoles={STAFF}><ReviewQueue /></RoleGuard>} />
+          <Route path="/staff/dash" element={<RoleGuard allowedRoles={STAFF}><StaffDash role="officer" title="Staff Dashboard" color="legal" /></RoleGuard>} />
+          {(["legal", "investigation", "prosecution", "court"] as const).map(r => (
+            <Route key={r} path={"/staff/" + r} element={<RoleGuard allowedRoles={STAFF}><StaffDash role={r} title={r[0].toUpperCase() + r.slice(1)} color={r} /></RoleGuard>} />
+          ))}
+          <Route path="/staff/superadmin" element={<RoleGuard allowedRoles={["SUPER_ADMIN"]}><StaffDash role="superadmin" title="Super Admin" color="superadmin" /></RoleGuard>} />
           <Route path="/admin" element={<RoleGuard allowedRoles={["SUPER_ADMIN", "PARTY_ADMIN"]}><Admin /></RoleGuard>} />
           <Route path="/admin/approvals" element={<RoleGuard allowedRoles={["SUPER_ADMIN", "PARTY_ADMIN"]}><AdminApprovals /></RoleGuard>} />
           <Route path="/admin/analytics" element={<RoleGuard allowedRoles={["SUPER_ADMIN", "PARTY_ADMIN"]}><AdminAnalytics /></RoleGuard>} />
