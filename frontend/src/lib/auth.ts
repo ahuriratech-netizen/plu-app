@@ -37,6 +37,8 @@ export const useAuth = create<any>((set) => ({
   logout: () => {
     localStorage.removeItem("plu_token");
     localStorage.removeItem("plu_member");
+    // Drop cached member data in the service worker (shared-device privacy)
+    navigator.serviceWorker?.controller?.postMessage({ type: "CLEAR_USER_CACHE" });
     set({ token: null, member: null });
   },
 }));
