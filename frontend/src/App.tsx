@@ -37,7 +37,9 @@ const AdminRetention = lazy(() => import("./pages/RetentionDashboard"));
 export default function App() {
   return (
     <BrowserRouter>
-      <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-gray-50 text-gray-500">Loading...</div>}>
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100000] focus:px-4 focus:py-3 focus:rounded-xl focus:bg-plu-yellow focus:text-black focus:font-black focus:outline-none focus:ring-2 focus:ring-black">Skip to main content</a>
+      <main id="main-content" tabIndex={-1} className="outline-none">
+      <Suspense fallback={<div role="status" aria-live="polite" className="min-h-screen flex items-center justify-center bg-gray-50 text-gray-700">Loading…</div>}>
         <Routes>
           <Route path="/" element={<Splash />} />
           <Route path="/dashboard" element={<RoleGuard allowedRoles={SIGNED_IN}><Dashboard /></RoleGuard>} />
@@ -76,6 +78,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
+      </main>
       <BottomNav />
     </BrowserRouter>
   );
