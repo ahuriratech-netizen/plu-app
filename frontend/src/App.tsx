@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { RoleGuard, ROLE_HIERARCHY } from "./components/RoleGuard";
 import BottomNav from "./components/BottomNav";
+import { AnimatedRoutes } from "./components/PageTransition";
 import Dashboard from "./pages/Dashboard";
 import Settings from "./pages/Settings";
 import Members from "./pages/Members";
@@ -40,7 +41,7 @@ export default function App() {
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100000] focus:px-4 focus:py-3 focus:rounded-xl focus:bg-plu-yellow focus:text-black focus:font-black focus:outline-none focus:ring-2 focus:ring-black">Skip to main content</a>
       <main id="main-content" tabIndex={-1} className="outline-none">
       <Suspense fallback={<div role="status" aria-live="polite" className="min-h-screen flex items-center justify-center bg-gray-50 text-gray-700">Loading…</div>}>
-        <Routes>
+        <AnimatedRoutes>
           <Route path="/" element={<Splash />} />
           <Route path="/dashboard" element={<RoleGuard allowedRoles={SIGNED_IN}><Dashboard /></RoleGuard>} />
           <Route path="/settings" element={<RoleGuard allowedRoles={SIGNED_IN}><Settings /></RoleGuard>} />
@@ -76,7 +77,7 @@ export default function App() {
           <Route path="/admin/content-studio" element={<RoleGuard allowedRoles={["SUPER_ADMIN", "PARTY_ADMIN"]}><AdminContentStudio /></RoleGuard>} />
           <Route path="/admin/retention" element={<RoleGuard allowedRoles={["SUPER_ADMIN", "PARTY_ADMIN"]}><AdminRetention /></RoleGuard>} />
           <Route path="*" element={<NotFound />} />
-        </Routes>
+        </AnimatedRoutes>
       </Suspense>
       </main>
       <BottomNav />
