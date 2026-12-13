@@ -1,4 +1,4 @@
-﻿# Security headers (Cloudflare Pages)
+# Security headers (Cloudflare Pages)
 /*
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
@@ -19,3 +19,13 @@
 
 /*.svg
   Cache-Control: public, max-age=31536000, immutable
+
+# Service worker and manifest must never be cached immutably, or updates stall
+/sw.js
+  ! Cache-Control
+  Cache-Control: no-cache
+  Service-Worker-Allowed: /
+
+/manifest.webmanifest
+  ! Cache-Control
+  Cache-Control: no-cache

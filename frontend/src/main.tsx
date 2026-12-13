@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import "./index.css";
 import "./i18n/index";
 import App from "./App";
+import { registerSW } from "virtual:pwa-register";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -10,11 +11,6 @@ createRoot(document.getElementById("root")!).render(
   </StrictMode>
 );
 
-// Register the PLU service worker (PWA)
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch((err) => {
-      console.warn("SW registration failed:", err);
-    });
-  });
-}
+// Register the PLU service worker (PWA, built from src/sw.ts). autoUpdate:
+// a new deployment activates on the next load without a prompt.
+registerSW({ immediate: true });
