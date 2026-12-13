@@ -113,7 +113,7 @@ export default function CorrReport() {
         <CardBody className="space-y-4">
           {step === 1 && (<>
             <div><label className="text-xs font-bold text-text">Category *</label>
-              <select className="w-full h-11 mt-1 px-3 bg-surface border border-border rounded-control text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-accent" value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}>
+              <select aria-label="Category" className="w-full h-11 mt-1 px-3 bg-surface border border-border rounded-control text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-accent" value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}>
                 <option value="">Select type...</option>
                 {CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
               </select>
@@ -130,18 +130,18 @@ export default function CorrReport() {
 
           {step === 2 && (<>
             <div><label className="text-xs font-bold text-text">What happened? *</label>
-              <textarea className="w-full mt-1 px-3 py-2 bg-surface border border-border rounded-control text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-accent" rows={6} maxLength={2000} placeholder="Describe the incident. Minimum 30 characters." value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
+              <textarea aria-label="What happened?" className="w-full mt-1 px-3 py-2 bg-surface border border-border rounded-control text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-accent" rows={6} maxLength={2000} placeholder="Describe the incident. Minimum 30 characters." value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
               <p className="text-xs text-subtle mt-1">{form.description.length}/2000</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div><label className="text-xs font-bold text-text">District *</label>
-                <select className="w-full h-11 mt-1 px-3 bg-surface border border-border rounded-control text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-accent" value={form.location} onChange={e => setForm({ ...form, location: e.target.value })}>
+                <select aria-label="District" className="w-full h-11 mt-1 px-3 bg-surface border border-border rounded-control text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-accent" value={form.location} onChange={e => setForm({ ...form, location: e.target.value })}>
                   <option value="">Select district...</option>
                   {DISTRICTS.map(d => <option key={d} value={d}>{d}</option>)}
                 </select>
               </div>
               <div><label className="text-xs font-bold text-text">Region</label>
-                <select className="w-full h-11 mt-1 px-3 bg-surface border border-border rounded-control text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-accent" value={form.region} onChange={e => setForm({ ...form, region: e.target.value })}>
+                <select aria-label="Region" className="w-full h-11 mt-1 px-3 bg-surface border border-border rounded-control text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-accent" value={form.region} onChange={e => setForm({ ...form, region: e.target.value })}>
                   <option value="">Select region...</option>
                   <option value="Central">Central</option><option value="Eastern">Eastern</option><option value="Northern">Northern</option><option value="Western">Western</option>
                 </select>
@@ -163,7 +163,7 @@ export default function CorrReport() {
               <input type="checkbox" checked={form.consentGiven} onChange={e => setForm({ ...form, consentGiven: e.target.checked })} className="w-4 h-4 mt-0.5 accent-accent" />
               <span className="text-xs text-muted leading-relaxed">I declare that the information provided is true.</span>
             </label>
-            <input type="text" name="website" tabIndex={-1} autoComplete="off" style={{ position: "absolute", left: "-9999px" }} value={form.website} onChange={e => setForm({ ...form, website: e.target.value })} />
+            <input type="text" name="website" aria-hidden="true" tabIndex={-1} autoComplete="off" style={{ position: "absolute", left: "-9999px" }} value={form.website} onChange={e => setForm({ ...form, website: e.target.value })} />
           </>)}
 
           <div className="flex gap-2 pt-3 border-t border-border">
