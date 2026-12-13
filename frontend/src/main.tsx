@@ -1,13 +1,16 @@
-﻿import { StrictMode } from "react";
+import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import "./i18n/index";
 import App from "./App";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { registerSW } from "virtual:pwa-register";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </StrictMode>
 );
 
