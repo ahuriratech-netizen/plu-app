@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PageHeader } from "../components/ui/PageHeader";
 import { useAuth } from "../lib/auth";
@@ -23,7 +23,7 @@ function Toggle({ isOn, onToggle }: { isOn: boolean, onToggle: () => void }) {
 export default function Settings() {
   const navigate = useNavigate();
   const logout = useAuth((state: any) => state.logout);
-  const user = useAuth((state: any) => state.user);
+  const user = useAuth((state: any) => state.member);
   
   // State
   const [darkMode, setDarkMode] = useState(false);
