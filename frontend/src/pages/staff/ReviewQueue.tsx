@@ -1,4 +1,4 @@
-﻿import { apiFetch } from "../../lib/apiBase";
+import { apiFetch } from "../../lib/apiBase";
 import { useState, useEffect } from "react";
 import { api } from "../../lib/apiBase";
 import { useNavigate } from "react-router-dom";
@@ -151,7 +151,7 @@ export default function ReviewQueue() {
                   <textarea
                     value={reason}
                     onChange={e => setReason(e.target.value)}
-                    placeholder="Reason for rejection (shown to the member)"
+                    aria-label="Reason for rejection (shown to the member)" placeholder="Reason for rejection (shown to the member)"
                     className="w-full px-3 py-2 bg-surface border border-error/30 rounded-control text-sm text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-error"
                     rows={2}
                   />
