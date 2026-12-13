@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
+import { PLUCard } from "../components/PLUCard";
 import { apiFetch } from "../lib/apiBase";
 import { useNavigate } from "react-router-dom";
 import {
@@ -200,43 +201,8 @@ export default function Admin() {
               </div>
             ) : (
               filteredMembers.map((member) => (
-                <div key={member.id} className="flex items-start gap-3 p-4 hover:bg-surface-alt/50 transition-colors">
-                  <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center shrink-0">
-                    <span className="text-sm font-bold text-accent">
-                      {member.name.substring(0, 2).toUpperCase()}
-                    </span>
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <h4 className="text-sm font-bold text-text truncate">{member.name}</h4>
-                      {member.isAdmin && (
-                        <Badge tone="accent" className="shrink-0 text-[10px] px-1.5 py-0.5">Admin</Badge>
-                      )}
-                    </div>
-                    <div className="flex flex-col gap-1">
-                      <div className="flex items-center gap-2 text-xs text-muted">
-                        <span className="font-medium text-text/80">{member.pcNumber}</span>
-                        {member.phone && (
-                          <>
-                            <span>·</span>
-                            <span>{member.phone}</span>
-                          </>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-1 text-xs text-muted">
-                        <MapPin className="w-3 h-3" />
-                        <span>{member.location}</span>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="shrink-0">
-                    <Badge 
-                      tone={member.status === "ACTIVE" ? "success" : "warning"}
-                      className="text-[10px] px-2 py-0.5"
-                    >
-                      {member.status}
-                    </Badge>
-                  </div>
+                <div key={member.id} className="p-2">
+                  <PLUCard member={member} variant="compact" />
                 </div>
               ))
             )}
