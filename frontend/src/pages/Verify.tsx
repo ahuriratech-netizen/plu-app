@@ -1,10 +1,10 @@
-﻿import { useState, useEffect, useRef } from "react";
-import { useSearchParams } from "react-router-dom";
-import { Search, CheckCircle, XCircle, User, Shield, MapPin } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { useParams, useSearchParams } from "react-router-dom";
+import { Search, CheckCircle, XCircle, Shield } from "lucide-react";
+import { PLUCard } from "../components/PLUCard";
 import { api , apiFetch} from "../lib/apiBase";
 import { PageHeader } from "../components/ui/PageHeader";
 import { Card, CardBody } from "../components/ui/Card";
-import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
 
@@ -16,8 +16,10 @@ export default function Verify() {
   const [searchParams] = useSearchParams();
   const formRef = useRef<HTMLFormElement>(null);
 
+  // QR codes link to /verify/{pcNumber}; older links use ?code=
+  const params = useParams();
   useEffect(() => {
-    const code = searchParams.get("code");
+    const code = params.code || searchParams.get("code");
     if (code && !query) {
       setQuery(code.toUpperCase());
       setTimeout(() => { if (formRef.current) formRef.current.requestSubmit(); }, 100);
@@ -62,29 +64,7 @@ export default function Verify() {
             <div className="flex items-center gap-3 text-success font-extrabold text-xl border-b border-success/20 pb-4">
               <CheckCircle className="w-7 h-7" /> VERIFIED {result.type}
             </div>
-            {result.member && (
-              <div className="bg-surface rounded-card p-5 space-y-4 border border-success/20">
-                <div className="flex items-start gap-4">
-                  {result.member.photoPath ? (
-                    <img src={"/api/uploads/photos/" + result.member.photoPath.replace(/^\/?uploads\/photos\//, "")} alt={result.member.name} className="w-20 h-20 rounded-full object-cover shrink-0 border-4 border-surface-alt" />
-                  ) : (
-                    <div className="w-20 h-20 bg-brand-yellow rounded-full flex items-center justify-center shrink-0">
-                      <User className="w-10 h-10 text-black" />
-                    </div>
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <p className="font-extrabold text-text text-2xl truncate mb-1">{result.member.name}</p>
-                    <p className="font-mono text-sm text-muted font-bold mb-2">{result.member.pcNumber}</p>
-                    <Badge tone="success">{result.member.status}</Badge>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-3 text-sm pt-4 border-t border-border">
-                  {result.member.role && <div><p className="text-subtle">Role</p><p className="font-bold text-text">{result.member.role}</p></div>}
-                  {result.member.region && <div><p className="text-subtle">Region</p><p className="font-bold text-text">{result.member.region}</p></div>}
-                  {result.member.location && <div><p className="text-subtle flex items-center gap-2"><MapPin className="w-3 h-3" /> Location</p><p className="font-bold text-text">{result.member.location}</p></div>}
-                </div>
-              </div>
-            )}
+            {result.member && <PLUCard member={result.member} variant="standard" />}
             {result.officer && (
               <div className="bg-surface rounded-card p-5 space-y-3 border border-info/30">
                 <div className="flex items-center gap-2 text-info font-bold text-sm"><Shield className="w-4 h-4" /> OFFICER</div>
