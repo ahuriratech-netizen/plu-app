@@ -176,7 +176,7 @@ export default function Admin() {
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <Search className="h-4 w-4 text-muted" />
               </div>
-              <input
+              <input aria-label="Search by name, PC number, or phone"
                 type="text"
                 placeholder="Search by name, PC number, or phone..."
                 value={searchQuery}
