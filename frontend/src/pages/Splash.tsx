@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth, requestReset, confirmReset, register as apiRegister } from "../lib/auth";
 import { useTranslation } from "react-i18next";
 import { PLU } from "../data/plu";
@@ -23,12 +23,14 @@ const COUNTRY_CODES = [
 export default function Splash() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  // /register (shareable link / QR code) opens the signup form directly
+  const isRegisterLink = useLocation().pathname === "/register";
   const login = useAuth((s: any) => s.login);
   const verifyMfa = useAuth((s: any) => s.verifyMfa);
 
   const [exiting, setExiting] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
-  const [view, setView] = useState<"login"|"mfa"|"forgot"|"reset"|"register"|"success">("login");
+  const [view, setView] = useState<"login"|"mfa"|"forgot"|"reset"|"register"|"success">(isRegisterLink ? "register" : "login");
   const [modal, setModal] = useState<null|"privacy"|"terms"|"support">(null);
     const [identifier, setIdentifier] = useState("");
   const [countryCode, setCountryCode] = useState("+256");
@@ -75,7 +77,7 @@ export default function Splash() {
   const selfieRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (sessionStorage.getItem("plu_splash_seen")) { setShowLogin(true); return; }
+    if (isRegisterLink || sessionStorage.getItem("plu_splash_seen")) { setShowLogin(true); return; }
     const t = setTimeout(() => {
       setExiting(true);
       setTimeout(() => {

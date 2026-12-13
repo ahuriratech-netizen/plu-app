@@ -29,7 +29,7 @@ export default function BottomNav() {
     }
   };
 
-  if (location.pathname === "/" || location.pathname === "/login" || location.pathname === "/splash") return null;
+  if (location.pathname === "/" || location.pathname === "/login" || location.pathname === "/splash" || location.pathname === "/register") return null;
 
   const tabs = [
     { label: "Home", path: "/dashboard", icon: Home },

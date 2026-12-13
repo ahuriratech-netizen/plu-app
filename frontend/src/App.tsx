@@ -43,6 +43,7 @@ export default function App() {
       <Suspense fallback={<div role="status" aria-live="polite" className="min-h-screen flex items-center justify-center bg-gray-50 text-gray-700">Loading…</div>}>
         <AnimatedRoutes>
           <Route path="/" element={<Splash />} />
+          <Route path="/register" element={<Splash />} />
           <Route path="/dashboard" element={<RoleGuard allowedRoles={SIGNED_IN}><Dashboard /></RoleGuard>} />
           <Route path="/settings" element={<RoleGuard allowedRoles={SIGNED_IN}><Settings /></RoleGuard>} />
           <Route path="/members" element={<RoleGuard allowedRoles={["SUPER_ADMIN", "PARTY_ADMIN"]}><Members /></RoleGuard>} />
