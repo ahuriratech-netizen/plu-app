@@ -128,7 +128,7 @@ export default function Settings() {
               <div className="p-2 bg-teal-50 text-teal-600 rounded-lg"><Globe size={18} /></div>
               <span className="text-sm font-semibold text-gray-900">Language</span>
             </div>
-            <select value={language} onChange={(e) => setLanguage(e.target.value)} className="p-2 rounded-lg border border-gray-200 bg-gray-50 text-gray-900 text-sm">
+            <select aria-label="Language" value={language} onChange={(e) => setLanguage(e.target.value)} className="p-2 rounded-lg border border-gray-200 bg-gray-50 text-gray-900 text-sm">
               <option>English</option>
               <option>Luganda</option>
               <option>Swahili</option>
@@ -227,11 +227,11 @@ export default function Settings() {
           <div className="flex flex-col gap-4">
             <div>
               <label className="text-xs font-bold text-gray-700">FULL NAME</label>
-              <input type="text" defaultValue={user?.name || "PLU Member"} className="w-full mt-1 p-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-yellow-400" />
+              <input aria-label="Full name" type="text" defaultValue={user?.name || "PLU Member"} className="w-full mt-1 p-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-yellow-400" />
             </div>
             <div>
               <label className="text-xs font-bold text-gray-700">PHONE NUMBER</label>
-              <input type="text" defaultValue={user?.phone || "+256 700 000 000"} className="w-full mt-1 p-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-yellow-400" />
+              <input aria-label="Phone number" type="text" defaultValue={user?.phone || "+256 700 000 000"} className="w-full mt-1 p-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-yellow-400" />
             </div>
             <button onClick={() => setModalOpen(null)} className="w-full py-3 bg-yellow-400 text-black font-bold rounded-lg mt-2">Save Changes</button>
           </div>
@@ -243,11 +243,11 @@ export default function Settings() {
           <div className="flex flex-col gap-4">
             <div>
               <label className="text-xs font-bold text-gray-700">CURRENT 6-DIGIT PIN</label>
-              <input type="password" maxLength={6} className="w-full mt-1 p-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-green-400" />
+              <input aria-label="Current 6-digit PIN" type="password" maxLength={6} className="w-full mt-1 p-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-green-400" />
             </div>
             <div>
               <label className="text-xs font-bold text-gray-700">NEW 6-DIGIT PIN</label>
-              <input type="password" maxLength={6} className="w-full mt-1 p-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-green-400" />
+              <input aria-label="New 6-digit PIN" type="password" maxLength={6} className="w-full mt-1 p-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-green-400" />
             </div>
             <button onClick={() => setModalOpen(null)} className="w-full py-3 bg-green-600 text-white font-bold rounded-lg mt-2">Update PIN</button>
           </div>
