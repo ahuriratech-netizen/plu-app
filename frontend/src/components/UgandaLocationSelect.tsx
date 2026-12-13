@@ -85,7 +85,7 @@ export default function UgandaLocationSelect({ value, onChange, errors = {} }: P
         <p className={title}>District in {value.region}</p>
         <div className="relative mb-2">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
-          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search district" className="w-full pl-9 pr-3 py-2 bg-white/5 border border-white/10 rounded-xl text-white text-sm placeholder:text-white/25" />
+          <input aria-label={"Search district in " + value.region} value={q} onChange={e => setQ(e.target.value)} placeholder="Search district" className="w-full pl-9 pr-3 py-2 bg-white/5 border border-white/10 rounded-xl text-white text-sm placeholder:text-white/25" />
         </div>
         <div className="max-h-72 overflow-y-auto space-y-1.5 pr-1">
           {filtered.map(d => (
@@ -122,7 +122,7 @@ export default function UgandaLocationSelect({ value, onChange, errors = {} }: P
           </div>
         ) : (
           <div>
-            <input
+            <input aria-label="County"
               className="w-full px-3 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white text-sm placeholder:text-white/25 focus:outline-none focus:ring-2 focus:ring-plu-yellow"
               placeholder="Type your county"
               value={value.county}
@@ -159,7 +159,7 @@ export default function UgandaLocationSelect({ value, onChange, errors = {} }: P
         ) : null}
         <div>
           <label className="block text-[10px] font-bold text-white/50 uppercase tracking-widest mb-1.5">Sub-county *</label>
-          <input
+          <input aria-label="Sub-county"
             className="w-full px-3 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white text-sm placeholder:text-white/25 focus:outline-none focus:ring-2 focus:ring-plu-yellow"
             placeholder="Type your sub-county"
             value={value.subCounty}
@@ -193,11 +193,11 @@ export default function UgandaLocationSelect({ value, onChange, errors = {} }: P
       <div className="grid grid-cols-2 gap-2">
         <div>
           <label className="block text-[10px] font-bold text-white/50 uppercase tracking-widest mb-1.5">Parish</label>
-          <input className="w-full px-3 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white text-sm placeholder:text-white/25" placeholder="Optional" value={value.parish} onChange={e => set("parish", e.target.value)} />
+          <input aria-label="Parish" className="w-full px-3 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white text-sm placeholder:text-white/25" placeholder="Optional" value={value.parish} onChange={e => set("parish", e.target.value)} />
         </div>
         <div>
           <label className="block text-[10px] font-bold text-white/50 uppercase tracking-widest mb-1.5">Village *</label>
-          <input className="w-full px-3 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white text-sm placeholder:text-white/25" placeholder="Type village" value={value.village} onChange={e => set("village", e.target.value)} />
+          <input aria-label="Village" className="w-full px-3 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white text-sm placeholder:text-white/25" placeholder="Type village" value={value.village} onChange={e => set("village", e.target.value)} />
           {errors.village && <p className="text-[10px] text-plu-red/90 mt-1">{errors.village}</p>}
         </div>
       </div>
