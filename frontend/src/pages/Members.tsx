@@ -1,4 +1,5 @@
 import { PageHeader } from "../components/ui/PageHeader";
+import { PLUCard } from "../components/PLUCard";
 import { Search, UserCheck, MapPin, Phone, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { apiFetch } from "../lib/apiBase";
@@ -72,24 +73,7 @@ export default function Members() {
         {/* Directory List */}
         <div className="flex flex-col gap-3">
           {filtered.map((m) => (
-            <div key={m.id} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm flex items-start gap-4">
-              <div className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 ${m.isAdmin ? 'bg-yellow-100 text-yellow-700' : 'bg-blue-50 text-blue-600'}`}>
-                <UserCheck size={24} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between mb-1">
-                  <h3 className="text-sm font-bold text-gray-900 truncate">{m.name}</h3>
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${m.status === 'ACTIVE' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>
-                    {m.status}
-                  </span>
-                </div>
-                <p className="text-xs font-mono text-gray-500 mb-2">{m.pcNumber}</p>
-                <div className="flex items-center gap-3 text-xs text-gray-500">
-                  {m.phone && <span className="flex items-center gap-1"><Phone size={12}/> {m.phone}</span>}
-                  <span className="flex items-center gap-1"><MapPin size={12}/> {m.location}</span>
-                </div>
-              </div>
-            </div>
+            <PLUCard key={m.id} member={m} variant="compact" />
           ))}
         </div>
       </div>
