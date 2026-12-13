@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PLUCard } from "../components/PLUCard";
 import { useNavigate } from "react-router-dom";
 import { PageHeader } from "../components/ui/PageHeader";
 import { useAuth } from "../lib/auth";
@@ -78,15 +79,12 @@ export default function Settings() {
       <div className="w-full max-w-md mx-auto px-4 pt-4 pb-32 animate-page-in bg-gray-50 min-h-screen">
         
         {/* Profile Card */}
-        <div className="flex items-center gap-4 p-5 mb-6 bg-white rounded-2xl border border-gray-200 shadow-sm">
-          <div className="w-16 h-16 rounded-full bg-yellow-100 flex items-center justify-center shrink-0">
-            <User size={32} className="text-yellow-600" />
+        <div className="mb-6 space-y-2">
+          <PLUCard member={user} variant="standard" />
+          <div className="flex justify-end gap-2 print:hidden">
+            <button onClick={() => window.print()} className="px-3 py-1.5 bg-white border border-gray-200 text-gray-800 font-bold text-xs rounded-lg hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-plu-yellow">Download / Print card</button>
+            <button onClick={() => setModalOpen("personal")} className="px-3 py-1.5 bg-yellow-50 text-yellow-800 font-bold text-xs rounded-lg hover:bg-yellow-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-plu-yellow">Edit</button>
           </div>
-          <div className="flex-1 min-w-0">
-            <h2 className="text-lg font-bold text-gray-900 truncate">{user?.name || "PLU Member"}</h2>
-            <p className="text-sm text-gray-500 truncate">{user?.pcNumber || "PC-XXXXXX"}</p>
-          </div>
-          <button onClick={() => setModalOpen("personal")} className="px-3 py-1.5 bg-yellow-50 text-yellow-700 font-bold text-xs rounded-lg hover:bg-yellow-100">Edit</button>
         </div>
 
         {/* Account Section */}
