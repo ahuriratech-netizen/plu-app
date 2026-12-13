@@ -1,17 +1,10 @@
 ﻿import { useState, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import { Bell, User, ChevronLeft, LogOut, Menu } from "lucide-react";
-import BottomNav from "../BottomNav";
+import { useNavigate } from "react-router-dom";
+import { Bell, User, ChevronLeft, Menu } from "lucide-react";
 import MoreDrawer from "../MoreDrawer";
 import DarkModeToggle from "../DarkModeToggle";
 import { useAuth } from "../../lib/auth";
-
-const Y = "#FFD400";
-const INK = "#111111";
-const MUTE = "#666666";
-const BORDER = "#E5E5E5";
-const BG = "#F7F7F7";
-const SURF = "#FFFFFF";
+import { apiFetch } from "../../lib/apiBase";
 
 interface Props {
   icon?: React.ReactNode;
@@ -19,107 +12,100 @@ interface Props {
   description?: string;
   actions?: React.ReactNode;
   children?: React.ReactNode;
+  /** Kept for compatibility with existing callers; styling no longer differs. */
   variant?: "user" | "admin";
 }
 
-function autoVariant(p: string): "user" | "admin" {
-  return p.startsWith("/admin") || p.startsWith("/staff") ? "admin" : "user";
+const ICON_BTN =
+  "relative inline-flex items-center justify-center w-11 h-11 rounded-full text-text hover:bg-ink-100 dark:hover:bg-ink-800 " +
+  "focus:outline-none focus-visible:ring-2 focus-visible:ring-plu-yellow";
+
+/** Live unread count for the signed-in member; 0 when signed out or offline. */
+function useUnreadCount() {
+  const token = useAuth((s: any) => s.token);
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (!token) { setCount(0); return; }
+    let cancelled = false;
+    apiFetch("/notifications/unread-count")
+      .then(r => (r.ok ? r.json() : { count: 0 }))
+      .then(d => { if (!cancelled) setCount(Number(d.count) || 0); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [token]);
+  return count;
 }
 
-export function PageHeader({
-  icon, title, description, actions, children, variant }: Props) {
+/**
+ * Page chrome. With children it is a full page shell (top bar + content);
+ * without children it renders just the page heading, so pages that place
+ * their own content after it don't get an empty full-height block.
+ */
+export function PageHeader({ icon, title, description, actions, children }: Props) {
   const navigate = useNavigate();
-  const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [showNotifs, setShowNotifs] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(3); // Mock unread count
-  const logout = useAuth((s: any) => s.logout);
-  const v = variant || autoVariant(location.pathname);
+  const unread = useUnreadCount();
 
+  // Other components can open the site menu with: window.dispatchEvent(new Event("open-more-drawer"))
   useEffect(() => {
-    const handleOpen = () => {
-      const drawerBtn = document.querySelector('[data-drawer-trigger="true"]') as HTMLButtonElement;
-      if (drawerBtn) drawerBtn.click();
-    };
-    window.addEventListener("open-more-drawer", handleOpen);
-    return () => window.removeEventListener("open-more-drawer", handleOpen);
+    const open = () => setDrawerOpen(true);
+    window.addEventListener("open-more-drawer", open);
+    return () => window.removeEventListener("open-more-drawer", open);
   }, []);
 
+  if (children === undefined) {
+    return (
+      <header className="flex flex-wrap items-start justify-between gap-3 py-4 sm:py-6">
+        <div className="flex items-center gap-3 min-w-0">
+          {icon && <span aria-hidden="true" className="shrink-0">{icon}</span>}
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-2xl font-black text-text">{title}</h1>
+            {description && <p className="text-sm text-muted mt-0.5">{description}</p>}
+          </div>
+        </div>
+        {actions && <div className="flex gap-2 shrink-0">{actions}</div>}
+      </header>
+    );
+  }
+
   return (
-    <div className="min-h-screen flex flex-col" style={{ backgroundColor: BG }}>
-      {/* Top Bar */}
-      <div className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-gray-200/50 px-4 h-16 flex items-center justify-between shadow-sm">
-        <div className="flex items-center gap-3">
-          <button onClick={() => navigate(-1)} className="p-2 -ml-2 rounded-full hover:bg-gray-100 transition-colors">
-            <ChevronLeft size={24} className="text-gray-900" />
+    <div className="min-h-screen flex flex-col bg-ink-50 dark:bg-plu-ink">
+      <header className="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-border px-2 sm:px-4 h-16 flex items-center justify-between gap-2 shadow-sm">
+        <div className="flex items-center gap-1 sm:gap-2 min-w-0">
+          <button type="button" onClick={() => navigate(-1)} aria-label="Go back" className={ICON_BTN}>
+            <ChevronLeft size={24} aria-hidden="true" />
           </button>
-          <div>
-            <h1 className="text-lg font-black text-gray-900 leading-tight">{title}</h1>
-            {description && <p className="text-[11px] text-gray-500 font-medium">{description}</p>}
+          {icon && <span aria-hidden="true" className="shrink-0 hidden sm:inline-flex">{icon}</span>}
+          <div className="min-w-0">
+            <h1 className="text-base sm:text-lg font-black text-text leading-tight truncate">{title}</h1>
+            {description && <p className="text-[11px] sm:text-xs text-muted font-medium truncate">{description}</p>}
           </div>
         </div>
-        
-        <div className="flex items-center gap-1">
-          {/* Notification Dropdown */}
-          <div className="relative">
-            <button 
-              onClick={() => setShowNotifs(!showNotifs)}
-              className="relative p-2.5 rounded-full hover:bg-gray-100 transition-colors"
-            >
-              <Bell className="w-5 h-5 text-gray-700" />
-              {unreadCount > 0 && (
-                <span className="absolute top-2 right-2 w-2.5 h-2.5 bg-red-500 border-2 border-white rounded-full"></span>
-              )}
-            </button>
-            
-            {showNotifs && (
-              <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.15)] border border-gray-100 overflow-hidden z-50 animate-fade-in-up">
-                <div className="flex items-center justify-between p-4 border-b border-gray-100 bg-gray-50/50">
-                  <h3 className="font-bold text-sm text-gray-900">Notifications</h3>
-                  <button onClick={() => setUnreadCount(0)} className="text-xs text-blue-600 font-bold hover:underline">Mark all read</button>
-                </div>
-                <div className="max-h-[300px] overflow-y-auto">
-                  <div className="p-4 border-b border-gray-50 hover:bg-gray-50 transition-colors cursor-pointer" onClick={() => { setShowNotifs(false); setUnreadCount(0); }}>
-                    <div className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center shrink-0"><Bell size={14} className="text-red-600"/></div>
-                      <div>
-                        <p className="text-sm font-bold text-gray-900">Urgent: Security Alert</p>
-                        <p className="text-xs text-gray-500 mt-0.5">New directive from National Office.</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="p-4 border-b border-gray-50 hover:bg-gray-50 transition-colors cursor-pointer" onClick={() => { setShowNotifs(false); setUnreadCount(0); }}>
-                    <div className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-full bg-yellow-100 flex items-center justify-center shrink-0"><Bell size={14} className="text-yellow-600"/></div>
-                      <div>
-                        <p className="text-sm font-bold text-gray-900">You earned 50 points</p>
-                        <p className="text-xs text-gray-500 mt-0.5">Community Cleanup approved.</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="p-3 bg-gray-50 text-center">
-                  <button onClick={() => { setShowNotifs(false); navigate("/notifications"); }} className="text-xs font-bold text-gray-700 hover:text-gray-900">View All Notifications →</button>
-                </div>
-              </div>
+
+        <div className="flex items-center gap-0.5 shrink-0">
+          {actions}
+          <button type="button" onClick={() => navigate("/notifications")} className={ICON_BTN}
+            aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}>
+            <Bell className="w-5 h-5" aria-hidden="true" />
+            {unread > 0 && (
+              <span aria-hidden="true" className="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-plu-red text-white text-[10px] font-black leading-[18px] text-center border-2 border-surface">
+                {unread > 9 ? "9+" : unread}
+              </span>
             )}
-          </div>
-          
+          </button>
           <DarkModeToggle />
-          
-          <button onClick={() => setMenuOpen(true)} className="p-2 -mr-2 rounded-full hover:bg-gray-100 transition-colors">
-            <User size={20} className="text-gray-700" />
+          <button type="button" onClick={() => navigate("/settings")} aria-label="Your profile" className={ICON_BTN}>
+            <User size={20} aria-hidden="true" />
+          </button>
+          <button type="button" onClick={() => setDrawerOpen(true)} aria-label="Open menu: all pages"
+            aria-haspopup="dialog" aria-expanded={drawerOpen} className={ICON_BTN}>
+            <Menu size={20} aria-hidden="true" />
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Main Content */}
-      <main className="flex-1">
-        {children}
-      </main>
+      <div className="flex-1 w-full">{children}</div>
 
-      <BottomNav />
       <MoreDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
     </div>
   );
