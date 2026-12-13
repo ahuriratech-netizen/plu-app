@@ -52,6 +52,7 @@ export default function App() {
           <Route path="/docs" element={<Docs />} />
           <Route path="/officers" element={<Officers />} />
           <Route path="/verify" element={<Verify />} />
+          <Route path="/verify/:code" element={<Verify />} />
           <Route path="/more" element={<RoleGuard allowedRoles={SIGNED_IN}><More /></RoleGuard>} />
           <Route path="/conflict-of-interest" element={<ConflictOfInterest />} />
           <Route path="/review" element={<Navigate to="/staff/review-queue" replace />} />
