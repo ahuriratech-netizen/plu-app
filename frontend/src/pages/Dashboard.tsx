@@ -62,12 +62,12 @@ export default function Dashboard() {
         {/* STATS */}
         <div className="grid grid-cols-2 gap-3 mb-6">
           <div className="flex flex-col items-start p-4 bg-white border border-gray-200 rounded-xl">
-            <Activity className="w-5 h-5 text-[#E5B800] mb-2" />
+            <Activity aria-hidden="true" className="w-5 h-5 text-accent mb-2" />
             <span className="text-lg font-black text-gray-900">{PLU.stats.cadres.toLocaleString("en-US")}+</span>
             <span className="text-xs text-gray-500">Patriotic Cadres</span>
           </div>
           <button onClick={() => navigate("/settings")} className="flex flex-col items-start p-4 bg-white border border-gray-200 rounded-xl text-left">
-            <User className="w-5 h-5 text-[#E5B800] mb-2" />
+            <User aria-hidden="true" className="w-5 h-5 text-accent mb-2" />
             <span className="text-lg font-black text-gray-900">Profile</span>
             <span className="text-xs text-gray-500">Manage Account</span>
           </button>
