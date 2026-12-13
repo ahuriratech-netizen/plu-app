@@ -1,4 +1,4 @@
-﻿import { useEffect } from "react";
+﻿import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { X, ChevronRight } from "lucide-react";
@@ -57,21 +57,31 @@ export default function MoreDrawer({ open, onClose }: { open: boolean; onClose: 
   const navigate = useNavigate();
   const { isAdmin } = useRole();
 
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // Lock page scroll, move focus into the dialog, restore it on close.
   useEffect(() => {
-    if (open) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => { document.body.style.overflow = ""; };
+    if (!open) return;
+    const previous = document.activeElement as HTMLElement | null;
+    document.body.style.overflow = "hidden";
+    panelRef.current?.querySelector<HTMLElement>("button")?.focus();
+    return () => { document.body.style.overflow = ""; previous?.focus?.(); };
   }, [open]);
 
+  // Escape closes; Tab is kept inside the dialog.
   useEffect(() => {
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { onClose(); return; }
+      if (e.key !== "Tab" || !panelRef.current) return;
+      const f = panelRef.current.querySelectorAll<HTMLElement>("button, summary, a[href]");
+      if (!f.length) return;
+      const first = f[0]!, last = f[f.length - 1]!;
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     };
-    if (open) window.addEventListener("keydown", handleEsc);
-    return () => window.removeEventListener("keydown", handleEsc);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
   if (!open) return null;
@@ -86,6 +96,7 @@ export default function MoreDrawer({ open, onClose }: { open: boolean; onClose: 
   const drawerContent = (
     <>
       <div 
+        aria-hidden="true"
         onClick={onClose} 
         style={{ 
           position: "fixed", 
@@ -97,6 +108,10 @@ export default function MoreDrawer({ open, onClose }: { open: boolean; onClose: 
       />
 
       <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="more-drawer-title"
         style={{
           position: "fixed",
           top: 64,
@@ -117,27 +132,27 @@ export default function MoreDrawer({ open, onClose }: { open: boolean; onClose: 
       >
         <div style={{ padding: "12px 16px", borderBottom: "1px solid #E5E5E5", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <img src="/plu-lion-logo.png" alt="PLU" style={{ width: 28, height: 28, borderRadius: "50%", objectFit: "cover" }} />
-            <span style={{ fontSize: 14, fontWeight: 900 }}>All Pages</span>
+            <img src="/plu-lion-logo.png" alt="" style={{ width: 28, height: 28, borderRadius: "50%", objectFit: "cover" }} />
+            <h2 id="more-drawer-title" style={{ fontSize: 14, fontWeight: 900, margin: 0 }}>All Pages</h2>
           </div>
-          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", display: "flex", padding: 4 }}>
-            <X size={20} color="#666" />
+          <button type="button" onClick={onClose} aria-label="Close menu" className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-plu-yellow" style={{ background: "none", border: "none", cursor: "pointer", display: "flex", padding: 10 }}>
+            <X size={20} color="#666" aria-hidden="true" />
           </button>
         </div>
         
-        <div style={{ flex: 1, overflowY: "auto", padding: "8px" }}>
+        <nav aria-label="All pages" style={{ flex: 1, overflowY: "auto", padding: "8px" }}>
           {visible.map((section, idx) => (
             <details key={section.title} open={idx < 2} style={{ marginBottom: 4 }}>
               <summary
+                className="rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-plu-yellow"
                 style={{
                   cursor: "pointer",
                   padding: "8px 12px",
                   fontSize: 12,
                   fontWeight: 700,
-                  color: "#999",
+                  color: "#666",
                   textTransform: "uppercase",
                   letterSpacing: "0.5px",
-                  outline: "none",
                 }}
               >
                 {section.title}
@@ -145,6 +160,8 @@ export default function MoreDrawer({ open, onClose }: { open: boolean; onClose: 
               <div style={{ display: "flex", flexDirection: "column", gap: 2, padding: "0 4px 8px 4px" }}>
                 {section.items.map(item => (
                   <button
+                    type="button"
+                    className="focus:outline-none focus-visible:ring-2 focus-visible:ring-plu-yellow"
                     key={item.path}
                     onClick={() => go(item.path)}
                     style={{
@@ -165,13 +182,13 @@ export default function MoreDrawer({ open, onClose }: { open: boolean; onClose: 
                     onMouseLeave={(e) => (e.currentTarget.style.background = "none")}
                   >
                     {item.label}
-                    <ChevronRight size={14} color="#999" />
+                    <ChevronRight size={14} color="#999" aria-hidden="true" />
                   </button>
                 ))}
               </div>
             </details>
           ))}
-        </div>
+        </nav>
       </div>
     </>
   );
