@@ -1,17 +1,17 @@
-﻿import { forwardRef } from "react";
+import { forwardRef } from "react";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size    = "sm" | "md" | "lg";
 
 const base =
   "inline-flex items-center justify-center gap-2 font-bold rounded-xl transition-all duration-200 " +
-  "disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.95] hover:-translate-y-0.5 " +
-  "focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-black";
+  "disabled:opacity-50 disabled:cursor-not-allowed motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.98] motion-reduce:transition-none " +
+  "focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-plu-ink dark:focus-visible:ring-plu-yellow";
 
 const variants: Record<Variant, string> = {
   primary:   "bg-[var(--plu-accent)] text-black hover:bg-[var(--plu-accent-hover)] shadow-[0_4px_14px_0_rgba(255,200,0,0.39)] hover:shadow-[0_6px_20px_rgba(255,200,0,0.5)]",
-  secondary: "bg-white text-black border-2 border-[#E5E5E5] hover:border-black shadow-sm hover:shadow-md",
-  ghost:     "text-black hover:bg-[#F7F7F7]",
+  secondary: "bg-surface text-text border-2 border-border hover:border-text shadow-sm hover:shadow-md",
+  ghost:     "text-text hover:bg-ink-50 dark:hover:bg-ink-800",
   danger:    "bg-[var(--plu-danger)] text-white hover:bg-[var(--plu-danger-hover)] shadow-[0_4px_14px_0_rgba(255,0,51,0.39)] hover:shadow-[0_6px_20px_rgba(255,0,51,0.5)]",
 };
 
