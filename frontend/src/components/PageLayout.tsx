@@ -1,4 +1,4 @@
-﻿import type { ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useState } from "react";
 import { Search } from "lucide-react";
 import { PageHeader } from "./ui/PageHeader";
@@ -28,6 +28,7 @@ export function PageLayout({ title, icon, data, renderCard, variant }: PageLayou
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
           <input
             type="text"
+            aria-label={`Search ${title}`}
             placeholder={`Search ${title.toLowerCase()}...`}
             value={search}
             onChange={(e: any) => setSearch(e.target.value)}
