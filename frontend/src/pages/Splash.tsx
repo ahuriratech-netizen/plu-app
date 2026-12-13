@@ -517,7 +517,7 @@ export default function Splash() {
 
                     <div>
                       <label className="block text-[10px] font-bold text-white/90 uppercase tracking-widest mb-1.5">Full Name</label>
-                      <input type="text" value={regName} onChange={e => setRegName(e.target.value)} maxLength={80} placeholder="Your full name" required
+                      <input aria-label="Full Name" type="text" value={regName} onChange={e => setRegName(e.target.value)} maxLength={80} placeholder="Your full name" required
                         className={"w-full px-4 py-3 bg-black/40 border border-white/20 rounded-xl text-white placeholder:text-white/25 focus:outline-none focus:ring-2 focus:ring-plu-yellow text-sm " + (fieldError.regName ? "border-plu-red/60" : "border-white/10")} />
                       {fieldError.regName && <p className="text-[11px] text-plu-red/90 mt-1">{fieldError.regName}</p>}
                     </div>
@@ -560,21 +560,21 @@ export default function Splash() {
 
                     <div>
                       <label className="block text-[10px] font-bold text-white/90 uppercase tracking-widest mb-1.5">Phone Number</label>
-                      <input type="tel" inputMode="tel" maxLength={15} value={regPhone} onChange={e => setRegPhone(e.target.value)} placeholder="+256 779 100 099" required
+                      <input aria-label="Phone Number" type="tel" inputMode="tel" maxLength={15} value={regPhone} onChange={e => setRegPhone(e.target.value)} placeholder="+256 779 100 099" required
                         className={"w-full px-4 py-3 bg-black/40 border border-white/20 rounded-xl text-white placeholder:text-white/25 focus:outline-none focus:ring-2 focus:ring-plu-yellow text-sm " + (fieldError.regPhone ? "border-plu-red/60" : "border-white/10")} />
                       {fieldError.regPhone && <p className="text-[11px] text-plu-red/90 mt-1">{fieldError.regPhone}</p>}
                     </div>
 
                     <div>
                       <label className="block text-[10px] font-bold text-white/90 uppercase tracking-widest mb-1.5">Email (optional)</label>
-                      <input type="email" inputMode="email" maxLength={120} value={regEmail} onChange={e => setRegEmail(e.target.value)} placeholder="you@example.com"
+                      <input aria-label="Email (optional)" type="email" inputMode="email" maxLength={120} value={regEmail} onChange={e => setRegEmail(e.target.value)} placeholder="you@example.com"
                         className="w-full px-4 py-3 bg-black/40 border border-white/20 border-white/10 rounded-xl text-white placeholder:text-white/25 focus:outline-none focus:ring-2 focus:ring-plu-yellow text-sm" />
                     </div>
 
                     <div>
                       <label className="block text-[10px] font-bold text-white/90 uppercase tracking-widest mb-1.5">6-Digit PIN</label>
                       <div className="relative">
-                        <input type={regShowPin ? "text" : "password"} inputMode="numeric" maxLength={6} value={regPin}
+                        <input aria-label="6-Digit PIN" type={regShowPin ? "text" : "password"} inputMode="numeric" maxLength={6} value={regPin}
                           onChange={e => setRegPin(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="Choose a 6-digit PIN" required
                           className={"w-full px-4 pr-11 py-3 bg-black/40 border border-white/20 rounded-xl text-white placeholder:text-white/25 focus:outline-none focus:ring-2 focus:ring-plu-yellow text-sm tracking-widest " + (fieldError.regPin ? "border-plu-red/60" : "border-white/10")} />
                         <button type="button" onClick={() => setRegShowPin(!regShowPin)} aria-label="Toggle PIN"
@@ -588,7 +588,7 @@ export default function Splash() {
                     <div className="grid grid-cols-2 gap-2">
                       <div>
                         <label className="block text-[10px] font-bold text-white/90 uppercase tracking-widest mb-1.5">Sex</label>
-                        <select value={regSex} onChange={e => setRegSex(e.target.value as "MALE"|"FEMALE"|"")}
+                        <select aria-label="Sex" value={regSex} onChange={e => setRegSex(e.target.value as "MALE"|"FEMALE"|"")}
                           className={"w-full px-3 py-3 bg-black/40 border border-white/20 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-plu-yellow " + (fieldError.regSex ? "border-plu-red/60" : "border-white/10")}>
                           <option value="" className="bg-ink-900">Select</option>
                           <option value="MALE" className="bg-ink-900">Male</option>
@@ -598,14 +598,14 @@ export default function Splash() {
                       </div>
                       <div>
                         <label className="block text-[10px] font-bold text-white/90 uppercase tracking-widest mb-1.5">Age</label>
-                        <input type="number" inputMode="numeric" maxLength={3} value={regAge} onChange={e => setRegAge(e.target.value)} placeholder="18" min="16" max="120"
+                        <input aria-label="Age" type="number" inputMode="numeric" maxLength={3} value={regAge} onChange={e => setRegAge(e.target.value)} placeholder="18" min="16" max="120"
                           className={"w-full px-3 py-3 bg-black/40 border border-white/20 rounded-xl text-white placeholder:text-white/25 focus:outline-none focus:ring-2 focus:ring-plu-yellow text-sm " + (fieldError.regAge ? "border-plu-red/60" : "border-white/10")} />
                         {fieldError.regAge && <p className="text-[11px] text-plu-red/90 mt-1">{fieldError.regAge}</p>}
                       </div>
                     </div>
                     <div>
                       <label className="block text-[10px] font-bold text-white/90 uppercase tracking-widest mb-1.5">National ID / Passport</label>
-                      <input type="text" value={regIdentity} onChange={e => setRegIdentity(e.target.value.toUpperCase())} maxLength={14}
+                      <input aria-label="National ID / Passport" type="text" value={regIdentity} onChange={e => setRegIdentity(e.target.value.toUpperCase())} maxLength={14}
                         placeholder="CM91041234567AB or Passport"
                         autoCapitalize="characters" spellCheck={false}
                         className={"w-full px-4 py-3 bg-black/40 border border-white/20 rounded-xl text-white placeholder:text-white/25 focus:outline-none focus:ring-2 focus:ring-plu-yellow text-sm font-mono uppercase " + (fieldError.regIdentity ? "border-plu-red/60" : "border-white/10")} />
@@ -716,7 +716,7 @@ export default function Splash() {
                       <h2 className="text-lg font-bold text-white mb-1">Two-factor verification</h2>
                       <p className="text-xs text-white/60 mb-4">Enter the 6-digit code from your authenticator app, or a backup code.</p>
                       <input
-                        ref={mfaRef} type="text" inputMode="numeric" autoComplete="one-time-code"
+                        ref={mfaRef} aria-label="Two-factor code or backup code" type="text" inputMode="numeric" autoComplete="one-time-code"
                         maxLength={8} value={mfaCode}
                         onChange={e => setMfaCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8))}
                         placeholder="000000"
@@ -741,7 +741,7 @@ export default function Splash() {
                     <div>
                       <h2 className="text-lg font-bold text-white mb-1">Reset your PIN</h2>
                       <p className="text-xs text-white/60 mb-4">Enter the phone number or email on your account. We will send a reset code.</p>
-                      <input type="text" value={identifier} onChange={e => setIdentifier(e.target.value)} placeholder="Phone or email" maxLength={50} required
+                      <input type="text" aria-label="Phone number or email on your account" value={identifier} onChange={e => setIdentifier(e.target.value)} placeholder="Phone or email" maxLength={50} required
                         className="w-full px-4 py-3.5 bg-black/40 border border-white/20 border-white/10 rounded-xl text-white placeholder:text-white/25 focus:outline-none focus:ring-2 focus:ring-plu-yellow text-sm" />
                     </div>
                     <button type="submit" disabled={busy}
@@ -761,10 +761,10 @@ export default function Splash() {
                     <div>
                       <h2 className="text-lg font-bold text-white mb-1">Enter reset code</h2>
                       <p className="text-xs text-white/60 mb-4">Paste the code from your email, then choose a new 6-digit PIN.</p>
-                      <input type="text" value={resetToken} onChange={e => setResetToken(e.target.value.trim())} placeholder="Reset code" required
+                      <input type="text" aria-label="Reset code" value={resetToken} onChange={e => setResetToken(e.target.value.trim())} placeholder="Reset code" required
                         className="w-full mb-3 px-4 py-3.5 bg-black/40 border border-white/20 border-white/10 rounded-xl text-white placeholder:text-white/25 focus:outline-none focus:ring-2 focus:ring-plu-yellow text-sm font-mono" />
                       <div className="relative">
-                        <input type={showNewPin ? "text" : "password"} inputMode="numeric" maxLength={6}
+                        <input type={showNewPin ? "text" : "password"} aria-label="New 6-digit PIN" inputMode="numeric" maxLength={6}
                           value={newPin} onChange={e => setNewPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
                           placeholder="New 6-digit PIN" required
                           className="w-full px-4 pr-11 py-3.5 bg-black/40 border border-white/20 border-white/10 rounded-xl text-white placeholder:text-white/25 focus:outline-none focus:ring-2 focus:ring-plu-yellow text-sm tracking-widest" />
