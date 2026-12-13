@@ -1,84 +1,100 @@
-﻿import { useState } from "react";
+﻿import { useCallback, useEffect, useState } from "react";
+import { Bell, ShieldAlert, Info, CheckCheck, RefreshCw } from "lucide-react";
 import { PageHeader } from "../components/ui/PageHeader";
-import { Bell, ShieldAlert, Award, FileText, CheckCheck, Trash2 } from "lucide-react";
+import { EmptyState } from "../components/ui/EmptyState";
+import { SkeletonList } from "../components/ui/Skeleton";
+import { apiFetch } from "../lib/apiBase";
+
+type Notification = { id: string; title: string; body: string; severity: string; category: string; readAt: string | null; createdAt: string };
+type Filter = "all" | "unread" | "alerts";
+const isAlert = (n: Notification) => n.severity !== "info";
+
+function timeAgo(iso: string) {
+  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  if (s < 3600) return Math.max(1, Math.round(s / 60)) + " min ago";
+  if (s < 86400) return Math.round(s / 3600) + " h ago";
+  return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
 
 export default function Notifications() {
-  const [filter, setFilter] = useState<"all" | "alerts" | "system">("all");
-  const [notifs, setNotifs] = useState([
-    { id: 1, type: "alert", title: "Urgent: Security Alert", desc: "New directive from National Office regarding election integrity.", time: "2 hours ago", read: false },
-    { id: 2, type: "system", title: "You earned 50 points", desc: "Community Cleanup — Sewa Selfie approved.", time: "2 days ago", read: true },
-    { id: 3, type: "alert", title: "New Officer Appointed", desc: "Okot Michael appointed Northern Region Coordinator.", time: "3 days ago", read: true },
-    { id: 4, type: "system", title: "Profile Verified", desc: "Your ID card has been successfully verified.", time: "1 week ago", read: true },
-  ]);
+  const [items, setItems] = useState<Notification[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [filter, setFilter] = useState<Filter>("all");
 
-  const markAllRead = () => setNotifs(notifs.map(n => ({ ...n, read: true })));
-  const clearAll = () => setNotifs([]);
+  const load = useCallback(async () => {
+    setLoading(true); setError("");
+    try {
+      const r = await apiFetch("/notifications");
+      if (!r.ok) throw new Error("Could not load notifications (" + r.status + ").");
+      setItems((await r.json()).notifications ?? []);
+    } catch (e: any) {
+      setError(e?.message || "Could not load notifications.");
+    } finally { setLoading(false); }
+  }, []);
+  useEffect(() => { load(); }, [load]);
 
-  const filteredNotifs = notifs.filter(n => filter === "all" || n.type === filter);
+  async function markRead(id: string) {
+    setItems(list => list.map(n => n.id === id ? { ...n, readAt: n.readAt ?? new Date().toISOString() } : n));
+    await apiFetch("/notifications/" + id + "/read", { method: "POST" }).catch(() => {});
+  }
+  async function markAllRead() {
+    setItems(list => list.map(n => ({ ...n, readAt: n.readAt ?? new Date().toISOString() })));
+    await apiFetch("/notifications/read-all", { method: "POST" }).catch(() => {});
+  }
+
+  const shown = items.filter(n => filter === "all" || (filter === "unread" ? !n.readAt : isAlert(n)));
+  const unread = items.filter(n => !n.readAt).length;
 
   return (
-    <PageHeader title="Notifications" description="Your alerts and updates">
-      <div className="p-4 max-w-md mx-auto pb-32">
-        
-        {/* Action Buttons */}
-        <div className="flex justify-between items-center mb-6 px-2">
-          <button onClick={markAllRead} className="text-xs font-bold text-gray-900 flex items-center gap-1 hover:text-[#E5B800] transition-colors">
-            <CheckCheck size={16} /> Mark all read
-          </button>
-          <button onClick={clearAll} className="text-xs font-bold text-red-500 flex items-center gap-1 hover:text-red-700 transition-colors">
-            <Trash2 size={16} /> Clear all
+    <PageHeader title="Notifications" description={unread ? unread + " unread" : "Your alerts and updates"}>
+      <div className="p-4 sm:p-6 max-w-md md:max-w-2xl mx-auto pb-32">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div role="tablist" aria-label="Filter notifications" className="flex gap-2">
+            {(["all", "unread", "alerts"] as const).map(f => (
+              <button key={f} role="tab" aria-selected={filter === f} onClick={() => setFilter(f)}
+                className={`px-4 py-2 min-h-[40px] rounded-full text-xs font-bold capitalize focus:outline-none focus-visible:ring-2 focus-visible:ring-plu-yellow ${filter === f ? "bg-plu-ink text-white" : "bg-ink-100 text-ink-700 hover:bg-ink-200"}`}>
+                {f}
+              </button>
+            ))}
+          </div>
+          <button onClick={markAllRead} disabled={!unread}
+            className="text-xs font-bold text-text flex items-center gap-1 px-2 py-2 rounded-lg disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-plu-yellow">
+            <CheckCheck size={16} aria-hidden="true" /> Mark all read
           </button>
         </div>
 
-        {/* Filters */}
-        <div className="flex gap-2 mb-6 overflow-x-auto pb-2 scrollbar-hide">
-          {(["all", "alerts", "system"] as const).map(f => (
-            <button 
-              key={f}
-              onClick={() => setFilter(f)}
-              className={`px-4 py-2 rounded-full text-xs font-bold capitalize whitespace-nowrap transition-colors ${
-                filter === f ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-              }`}
-            >
-              {f}
-            </button>
-          ))}
-        </div>
-
-        {/* Notification List */}
-        <div className="flex flex-col gap-3">
-          {filteredNotifs.length === 0 ? (
-            <div className="text-center py-12">
-              <Bell size={48} className="mx-auto text-gray-300 mb-4" />
-              <p className="text-gray-500 font-medium">No notifications here.</p>
-            </div>
-          ) : (
-            filteredNotifs.map(n => (
-              <div 
-                key={n.id} 
-                className={`p-4 rounded-2xl border transition-all ${
-                  n.read ? "bg-white border-gray-100 shadow-sm" : "bg-blue-50/50 border-blue-100 shadow-md"
-                }`}
-              >
-                <div className="flex items-start gap-4">
-                  <div className={`p-2.5 rounded-full shrink-0 ${
-                    n.type === 'alert' ? 'bg-red-100 text-red-600' : 'bg-blue-100 text-blue-600'
-                  }`}>
-                    {n.type === 'alert' ? <ShieldAlert size={20} /> : <Award size={20} />}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex justify-between items-start mb-1">
-                      <h3 className={`text-sm font-bold truncate ${n.read ? "text-gray-700" : "text-gray-900"}`}>{n.title}</h3>
-                      {!n.read && <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0 mt-1.5 ml-2"></span>}
-                    </div>
-                    <p className={`text-xs leading-relaxed ${n.read ? "text-gray-500" : "text-gray-700 font-medium"}`}>{n.desc}</p>
-                    <p className="text-[10px] text-gray-400 mt-2 font-bold uppercase tracking-wider">{n.time}</p>
-                  </div>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
+        {loading ? <SkeletonList rows={4} label="Loading notifications" />
+        : error ? (
+          <div role="alert" className="p-4 rounded-2xl border border-error/30 bg-error/10 text-error text-sm flex items-center justify-between gap-3">
+            <span>{error}</span>
+            <button onClick={load} className="flex items-center gap-1 font-bold underline focus:outline-none focus-visible:ring-2 focus-visible:ring-error rounded"><RefreshCw size={14} aria-hidden="true" /> Retry</button>
+          </div>
+        ) : shown.length === 0 ? (
+          <EmptyState icon={<Bell className="w-7 h-7" />} title={filter === "all" ? "No notifications yet" : "Nothing here"}
+            description={filter === "all" ? "Announcements from PLU and updates about your membership will appear here." : "Try another filter."} />
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {shown.map(n => (
+              <li key={n.id}>
+                <button onClick={() => markRead(n.id)} aria-label={(n.readAt ? "" : "Unread. ") + n.title}
+                  className={`w-full text-left p-4 rounded-2xl border flex items-start gap-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-plu-yellow ${n.readAt ? "bg-surface border-border" : "bg-plu-yellow/10 border-plu-yellow/40"}`}>
+                  <span aria-hidden="true" className={`p-2.5 rounded-full shrink-0 ${isAlert(n) ? "bg-error/10 text-error" : "bg-info/10 text-info"}`}>
+                    {isAlert(n) ? <ShieldAlert size={20} /> : <Info size={20} />}
+                  </span>
+                  <span className="flex-1 min-w-0">
+                    <span className="flex justify-between items-start gap-2">
+                      <span className={`text-sm font-bold ${n.readAt ? "text-muted" : "text-text"}`}>{n.title}</span>
+                      {!n.readAt && <span aria-hidden="true" className="w-2 h-2 rounded-full bg-plu-red shrink-0 mt-1.5" />}
+                    </span>
+                    <span className="block text-sm text-muted leading-relaxed mt-1">{n.body}</span>
+                    <time dateTime={n.createdAt} className="block text-[11px] text-subtle mt-2 font-bold uppercase tracking-wider">{timeAgo(n.createdAt)}</time>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </PageHeader>
   );
