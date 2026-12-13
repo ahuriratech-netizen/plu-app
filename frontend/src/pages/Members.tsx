@@ -1,5 +1,7 @@
 import { PageHeader } from "../components/ui/PageHeader";
 import { PLUCard } from "../components/PLUCard";
+import { EmptyState } from "../components/ui/EmptyState";
+import { SkeletonList } from "../components/ui/Skeleton";
 import { Search, UserCheck, MapPin, Phone, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { apiFetch } from "../lib/apiBase";
@@ -50,24 +52,23 @@ export default function Members() {
 
         {/* Search Bar */}
         <div className="relative mb-6">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+          <Search aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" size={18} />
           <input
+            aria-label="Search members by name or PC number"
             type="text"
             placeholder="Search by name or PC Number..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-12 pr-4 py-3.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400 shadow-sm"
+            className="w-full pl-12 pr-4 py-3.5 bg-white border border-gray-300 rounded-xl text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-plu-yellow shadow-sm"
           />
         </div>
 
-        {loading && (
-          <div className="flex justify-center py-10 text-gray-400"><Loader2 className="animate-spin" size={24} /></div>
-        )}
+        {loading && <SkeletonList rows={5} label="Loading members" />}
         {!loading && error && (
-          <p className="text-sm text-center text-gray-500 py-10">{error}</p>
+          <p role="alert" className="text-sm text-center text-error bg-error/10 border border-error/30 rounded-xl p-4">{error}</p>
         )}
         {!loading && !error && filtered.length === 0 && (
-          <p className="text-sm text-center text-gray-500 py-10">No members found.</p>
+          <EmptyState title={search ? "No matching members" : "No members yet"} description={search ? "Try a different name or PC number." : undefined} />
         )}
 
         {/* Directory List */}
