@@ -1,4 +1,4 @@
-﻿import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Users, Search, MapPin, Filter, ChevronRight, Shield } from "lucide-react";
 import { PageHeader } from "../components/ui/PageHeader";
 import { Card, CardBody } from "../components/ui/Card";
@@ -79,7 +79,7 @@ export default function Officers() {
       <Card className="mb-4"><CardBody className="space-y-3">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-subtle pointer-events-none" />
-          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by name, PO number, district..."
+          <input value={search} onChange={e => setSearch(e.target.value)} aria-label="Search officers by name, PO number or district" placeholder="Search by name, PO number, district..."
             className="w-full h-11 pl-10 pr-3 bg-surface border border-border rounded-control text-sm text-text placeholder:text-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-accent" />
         </div>
         <div className="flex flex-wrap items-center gap-2">
