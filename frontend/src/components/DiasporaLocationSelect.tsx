@@ -61,7 +61,7 @@ export default function DiasporaLocationSelect({ value, onChange, errors = {} }:
         <p className="text-[10px] font-black text-plu-yellow uppercase tracking-[0.2em] mb-2">Country of residence *</p>
         <div className="relative mb-2">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
-          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search country" className={input + " pl-9"} />
+          <input aria-label="Search country of residence" value={q} onChange={e => setQ(e.target.value)} placeholder="Search country" className={input + " pl-9"} />
         </div>
         <div className="max-h-72 overflow-y-auto space-y-1.5 pr-1">
           {COUNTRY_REGIONS.map(region => {
@@ -100,21 +100,21 @@ export default function DiasporaLocationSelect({ value, onChange, errors = {} }:
         <div className="space-y-2.5">
           <div>
             <label className={label}>City / Town *</label>
-            <input className={input} placeholder="e.g. London" value={value.city} onChange={e => set("city", e.target.value)} />
+            <input aria-label="City / Town" className={input} placeholder="e.g. London" value={value.city} onChange={e => set("city", e.target.value)} />
             {errors.city && <p className={err}>{errors.city}</p>}
           </div>
           <div>
             <label className={label}>Region / State / Province</label>
-            <input className={input} placeholder="e.g. Greater London" value={value.regionState} onChange={e => set("regionState", e.target.value)} />
+            <input aria-label="Region / State / Province" className={input} placeholder="e.g. Greater London" value={value.regionState} onChange={e => set("regionState", e.target.value)} />
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className={label}>{country?.postal || "Postal code"}</label>
-              <input className={input} placeholder="e.g. E1 6AN" value={value.postalCode} onChange={e => set("postalCode", e.target.value)} />
+              <input aria-label={country?.postal || "Postal code"} className={input} placeholder="e.g. E1 6AN" value={value.postalCode} onChange={e => set("postalCode", e.target.value)} />
             </div>
             <div>
               <label className={label}>Street address</label>
-              <input className={input} placeholder="Optional" value={value.streetAddress} onChange={e => set("streetAddress", e.target.value)} />
+              <input aria-label="Street address" className={input} placeholder="Optional" value={value.streetAddress} onChange={e => set("streetAddress", e.target.value)} />
             </div>
           </div>
         </div>
@@ -135,7 +135,7 @@ export default function DiasporaLocationSelect({ value, onChange, errors = {} }:
         </button>
         <p className="text-[10px] font-black text-plu-yellow uppercase tracking-[0.2em] mb-1">Origin district in Uganda *</p>
         <p className="text-[10px] text-white/40 mb-2">Where you come from in Uganda (your home constituency)</p>
-        <select className={input} value={value.originDistrict} onChange={e => set("originDistrict", e.target.value)}>
+        <select aria-label="Origin district in Uganda" className={input} value={value.originDistrict} onChange={e => set("originDistrict", e.target.value)}>
           <option value="">Select district</option>
           {districts.map(d => <option key={d} value={d} className="bg-ink-900">{d}</option>)}
         </select>
@@ -168,11 +168,11 @@ export default function DiasporaLocationSelect({ value, onChange, errors = {} }:
         <div className="grid grid-cols-2 gap-2">
           <div>
             <label className={label}>Full name</label>
-            <input className={input} placeholder="Contact name" value={value.emergencyName} onChange={e => set("emergencyName", e.target.value)} />
+            <input aria-label="Full name" className={input} placeholder="Contact name" value={value.emergencyName} onChange={e => set("emergencyName", e.target.value)} />
           </div>
           <div>
             <label className={label}>Phone</label>
-            <input className={input} placeholder="+256 ..." value={value.emergencyPhone} onChange={e => set("emergencyPhone", e.target.value)} />
+            <input aria-label="Phone" className={input} placeholder="+256 ..." value={value.emergencyPhone} onChange={e => set("emergencyPhone", e.target.value)} />
           </div>
         </div>
       </div>
