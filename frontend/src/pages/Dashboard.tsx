@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { PageHeader } from "../components/ui/PageHeader";
 import { PLU } from "../data/plu";
+import { PLUCard } from "../components/PLUCard";
 import { AlertTriangle, ShieldCheck, User, Activity, Award, MapPin, ChevronRight, FileWarning } from "lucide-react";
 
 export default function Dashboard() {
@@ -54,6 +55,9 @@ export default function Dashboard() {
             </button>
           </div>
         </div>
+
+        {/* MEMBERSHIP CARD */}
+        {user && <div className="mb-6"><PLUCard member={user} variant="hero" /></div>}
 
         {/* STATS */}
         <div className="grid grid-cols-2 gap-3 mb-6">
