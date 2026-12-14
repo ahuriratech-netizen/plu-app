@@ -31,6 +31,7 @@ const SECTIONS: Section[] = [
       { label: "Manifesto", path: "/manifesto" },
       { label: "FAQ", path: "/faq" },
       { label: "Docs", path: "/docs" },
+      { label: "Leadership", path: "/leadership" },
       { label: "Officers", path: "/officers" },
     ],
   },

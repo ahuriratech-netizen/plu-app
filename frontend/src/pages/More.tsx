@@ -25,7 +25,8 @@ const SECTIONS: Section[] = [
   ] },
   { title: "About PLU", items: [
     { label: "Manifesto", path: "/manifesto", desc: "What the party stands for" },
-    { label: "Officers directory", path: "/officers", desc: "Party leadership" },
+    { label: "Leadership", path: "/leadership", desc: "Chairman, Central Committee and teams" },
+    { label: "Officers directory", path: "/officers", desc: "Officers and PO numbers" },
     { label: "Documents", path: "/docs", desc: "Official party documents" },
     { label: "Questions & answers", path: "/faq", desc: "Help with the app and membership" },
   ] },

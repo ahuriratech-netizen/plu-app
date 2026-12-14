@@ -255,7 +255,7 @@ export default function Dashboard() {
               {[
                 ...(isAdmin ? [{ to: "/admin", label: "Administration", hint: "Members, approvals, analytics", icon: Shield }] : []),
                 { to: "/manifesto", label: "Manifesto", hint: "Vision, mission and values", icon: BookOpen },
-                { to: "/officers", label: "Officers directory", hint: "Party leadership", icon: Users },
+                { to: "/leadership", label: "Leadership", hint: "Chairman, Central Committee and teams", icon: Users },
                 { to: "/corruption/wall", label: "Wall of Justice", hint: "Cases PLU has acted on", icon: FileText },
                 { to: "/faq", label: "Help & questions", hint: "How the app works", icon: HelpCircle },
               ].map(l => (
