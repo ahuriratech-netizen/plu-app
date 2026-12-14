@@ -4,12 +4,14 @@ import { apiFetch } from "../lib/apiBase";
 import { useNavigate } from "react-router-dom";
 import {
   Users, Clock, MapPin, AlertCircle, CheckCircle2, FileWarning,
-  BarChart3, Bell, UserCog, Search, X
+  BarChart3, Bell, UserCog, Search, X, CalendarDays, Upload
 } from "lucide-react";
 import { PageHeader } from "../components/ui/PageHeader";
 import { Card, CardBody } from "../components/ui/Card";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
+import { Alert } from "../components/ui/Alert";
+import { SkeletonList } from "../components/ui/Skeleton";
 
 interface Stats {
   totalMembers: number;
@@ -41,7 +43,9 @@ export default function Admin() {
     { label: "Officers", path: "/admin/officers", icon: UserCog, color: "bg-blue-50 text-blue-600" },
     { label: "Approvals", path: "/admin/approvals", icon: CheckCircle2, color: "bg-green-50 text-green-600" },
     { label: "Analytics", path: "/admin/analytics", icon: BarChart3, color: "bg-purple-50 text-purple-600" },
-    { label: "Alerts", path: "/admin/alerts", icon: Bell, color: "bg-red-50 text-red-600" },
+    { label: "Activity", path: "/admin/alerts", icon: Bell, color: "bg-red-50 text-red-600" },
+    { label: "Events", path: "/admin/events", icon: CalendarDays, color: "bg-amber-50 text-amber-700" },
+    { label: "Bulk import", path: "/admin/bulk-import", icon: Upload, color: "bg-slate-100 text-slate-700" },
   ];
 
   useEffect(() => {
@@ -100,6 +104,8 @@ export default function Admin() {
             </button>
           ))}
         </div>
+
+        {error && <div className="mb-4"><Alert tone="error" title="Could not load admin data">{error}</Alert><div className="mt-2"><Button variant="secondary" size="sm" onClick={() => window.location.reload()}>Try again</Button></div></div>}
 
         {/* Stats Grid */}
         {stats && (
@@ -168,7 +174,7 @@ export default function Admin() {
               <Users className="w-4 h-4 text-muted" />
               <h3 className="text-sm font-bold text-text">Members Directory</h3>
             </div>
-            <Badge tone="neutral">{members.length} total</Badge>
+            <Badge tone="neutral">{stats ? `${stats.totalMembers.toLocaleString("en-US")} total` : `${members.length} shown`}</Badge>
           </div>
           
           <div className="p-4 border-b border-border">
@@ -195,9 +201,13 @@ export default function Admin() {
           </div>
 
           <div className="divide-y divide-border">
-            {filteredMembers.length === 0 ? (
+            {loading ? (
+              <div className="p-4"><SkeletonList rows={4} label="Loading members" /></div>
+            ) : error ? (
+              <div className="p-8 text-center text-muted text-sm">Members could not be loaded.</div>
+            ) : filteredMembers.length === 0 ? (
               <div className="p-8 text-center text-muted text-sm">
-                No members found matching "{searchQuery}"
+                {searchQuery ? `No members found matching "${searchQuery}"` : "No members registered yet."}
               </div>
             ) : (
               filteredMembers.map((member) => (

@@ -31,9 +31,9 @@ export default function Dashboard() {
               </div>
             </div>
             
-            <h1 className="text-3xl font-black text-white mb-2 drop-shadow-lg">
+            <h2 className="text-3xl font-black text-white mb-2 drop-shadow-lg">
               Welcome back, {user?.name?.split(" ")[0] || "PLU Member"}
-            </h1>
+            </h2>
             <p className="text-sm text-gray-100 mb-6 drop-shadow-md font-medium leading-relaxed">
               To mobilise Ugandans to fulfil their civic duties as citizens of this land, for the benefit of society as a whole.
             </p>

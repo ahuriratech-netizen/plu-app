@@ -16,16 +16,21 @@ const COLOR_MAP: Record<string, { bg: string; text: string }> = {
 export default function StaffDash({ role, title, color }: { role: string; title: string; color: string }) {
   const [cases, setCases] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const palette = COLOR_MAP[color] || COLOR_MAP.legal;
 
   useEffect(() => {
-    api.get("/dashboard/" + role).then(r => setCases(r.data.cases || [])).catch(() => {}).finally(() => setLoading(false));
+    setLoading(true); setError("");
+    api.get("/dashboard/" + role).then(r => setCases(r.data.cases || []))
+      .catch(e => setError(e?.response?.status === 403 ? "Your account does not have access to this dashboard." : "Could not load cases. Check your connection and try again."))
+      .finally(() => setLoading(false));
   }, [role]);
 
   return (
     <div className="animate-page-in max-w-md mx-auto px-4 pt-4 pb-28">
-      <PageHeader title={title} description={cases.length + " pending case" + (cases.length !== 1 ? "s" : "")} />
-      {loading ? <div className="text-center py-6"><Loader2 className="animate-spin w-8 h-8 mx-auto text-subtle" /></div>
+      <PageHeader title={title} description={loading || error ? "Cases assigned to you" : cases.length + " pending case" + (cases.length !== 1 ? "s" : "")} />
+      {loading ? <div role="status" className="text-center py-6"><Loader2 aria-hidden="true" className="animate-spin w-8 h-8 mx-auto text-subtle" /><span className="sr-only">Loading cases</span></div>
+      : error ? <Card><CardBody><p role="alert" className="text-center py-6 text-error text-sm">{error}</p></CardBody></Card>
       : cases.length === 0 ? <Card><CardBody><div className="text-center py-6 text-muted text-sm">No cases assigned.</div></CardBody></Card>
       : <div className="space-y-3">{cases.map((c: any) => (
           <Card key={c.id}>

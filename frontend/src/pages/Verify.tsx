@@ -32,21 +32,22 @@ export default function Verify() {
     setBusy(true); setResult(null); setErr("");
     try {
       const r = await apiFetch("/verify/" + query.toUpperCase().trim());
+      if (!r.ok && r.status !== 404) throw new Error("service");
       const data = await r.json();
       if (!data.found) setErr("No member or officer found with that identifier.");
       else setResult(data);
     } catch {
-      setErr("Could not connect. Try again.");
+      setErr("Verification is not available right now. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <div className="mx-auto animate-page-in">
+    <div className="max-w-md mx-auto px-4 pt-2 pb-28 animate-page-in">
       <PageHeader title="Verification" description="Enter a PC Number or PO Number to verify." />
       <form ref={formRef} onSubmit={search} className="flex flex-col sm:flex-row gap-3 mb-4">
-        <Input value={query} onChange={e => setQuery(e.target.value)} placeholder="PC-100001 or PO-10001" className="flex-1 font-mono uppercase h-14" required />
+        <Input aria-label="PC or PO number to verify" value={query} onChange={e => setQuery(e.target.value)} placeholder="PC-100001 or PO-10001" className="flex-1 font-mono uppercase h-14" required />
         <Button type="submit" disabled={busy} loading={busy} className="h-14 px-8">
           {!busy && <Search className="w-5 h-5" />} Verify
         </Button>

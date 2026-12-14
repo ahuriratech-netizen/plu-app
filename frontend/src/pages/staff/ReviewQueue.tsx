@@ -82,7 +82,7 @@ export default function ReviewQueue() {
   }
 
   return (
-    <>
+    <div className="max-w-md mx-auto px-4 pt-2 pb-28 animate-page-in">
       <PageHeader
         title="Review Queue"
         description={`${items.length} photo${items.length !== 1 ? "s" : ""} pending review`}
@@ -178,7 +178,7 @@ export default function ReviewQueue() {
           </Card>
         ))}
       </div>
-    </>
+    </div>
   );
 }
 

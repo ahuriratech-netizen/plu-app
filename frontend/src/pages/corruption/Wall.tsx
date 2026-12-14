@@ -15,7 +15,7 @@ export default function CorrWall() {
   useEffect(() => {
     setLoading(true);
     Promise.all([
-      api.get("/corruption/wall").catch(() => ({ data: [] })),
+      api.get("/corruption/wall"),
       api.get("/corruption/stats").catch(() => ({ data: null })),
     ]).then(([wall, st]) => {
       setEntries(Array.isArray(wall.data) ? wall.data : (wall.data?.reports || []));
@@ -27,7 +27,7 @@ export default function CorrWall() {
   const filtered = entries.filter(e => !search || (e.trackingCode + (e.summary || "") + (e.location || "")).toLowerCase().includes(search.toLowerCase()));
 
   return (
-    <div className="animate-page-in mx-auto">
+    <div className="max-w-md mx-auto px-4 pt-2 pb-28 animate-page-in">
       <PageHeader title="Wall of Justice" description="Public record of corruption cases PLU has formally acted on." />
 
       {stats && (
@@ -40,7 +40,7 @@ export default function CorrWall() {
       )}
 
       <Card className="mb-4"><CardBody>
-        <Input placeholder="Search code, district, summary..." value={search} onChange={e => setSearch(e.target.value)} />
+        <Input aria-label="Search public records" placeholder="Search code, district, summary..." value={search} onChange={e => setSearch(e.target.value)} />
       </CardBody></Card>
 
       {loading && <div className="text-center py-6"><Loader2 className="w-5 h-5 animate-spin inline text-muted" /> Loading...</div>}

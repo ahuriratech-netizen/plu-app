@@ -45,10 +45,10 @@ export default function CorrTrack() {
   const currentIdx = data ? stageIndex(data.stage) : -1;
 
   return (
-    <div className="mx-auto animate-page-in">
+    <div className="max-w-md mx-auto px-4 pt-2 pb-28 animate-page-in">
       <PageHeader title="Track Your Report" description="Enter your tracking code to see the status." />
       <form onSubmit={track} className="flex gap-2 mb-4">
-        <Input value={code} onChange={e => setCode(e.target.value.toUpperCase())} placeholder="PLU-COR-XXXX-XXXX" className="flex-1 font-mono uppercase" required disabled={busy} />
+        <Input aria-label="Report tracking code" value={code} onChange={e => setCode(e.target.value.toUpperCase())} placeholder="PLU-COR-XXXX-XXXX" className="flex-1 font-mono uppercase" required disabled={busy} />
         <Button type="submit" disabled={busy} loading={busy}>{!busy && <Search className="w-4 h-4" />}Check</Button>
       </form>
 

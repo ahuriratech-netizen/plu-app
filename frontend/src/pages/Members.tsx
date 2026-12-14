@@ -27,7 +27,7 @@ export default function Members() {
     (async () => {
       try {
         const res = await apiFetch("/admin/users?limit=100");
-        if (res.status === 401 || res.status === 403) throw new Error("Only administrators can view the member directory.");
+        if (res.status === 403) throw new Error("Only administrators can view the member directory.");
         if (!res.ok) throw new Error(`Could not load members (${res.status}).`);
         const data = await res.json();
         if (!cancelled) setMembers(Array.isArray(data.users) ? data.users : []);

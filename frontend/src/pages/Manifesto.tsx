@@ -1,38 +1,53 @@
-﻿import { PageLayout } from "../components/PageLayout";
-import { BookOpen, ChevronRight } from "lucide-react";
+import { BookOpen } from "lucide-react";
+import { PageHeader } from "../components/ui/PageHeader";
 import { Card, CardBody } from "../components/ui/Card";
 import { PLU } from "../data/plu";
 
+/** The party's founding statements, from the verified PLU data card. */
 export default function Manifesto() {
-  const chapters = [
-    { id: 1, title: "Our Vision", desc: PLU.vision },
-    { id: 2, title: "Our Mission", desc: PLU.mission },
-    { id: 3, title: "Core Values", desc: PLU.coreValues.join(" · ") },
-    { id: 4, title: "Our History", desc: PLU.history.map(h => h.date + ": " + h.event).join(". ") + "." },
-  ];
-
   return (
-    <PageLayout
-      title="PLU Manifesto"
-      icon={<BookOpen className="w-5 h-5" />}
-      color="#FFD400"
-      data={chapters}
-      renderCard={(item) => (
-        <Card key={item.id} className="cursor-pointer hover:border-accent transition-colors group">
-          <CardBody>
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-control bg-brand-yellow/20 flex items-center justify-center text-text font-extrabold text-xl">
-                {item.id}
-              </div>
-              <div className="flex-1">
-                <h3 className="text-lg font-bold text-text group-hover:text-accent transition-colors">{item.title}</h3>
-                <p className="text-muted text-sm">{item.desc}</p>
-              </div>
-              <ChevronRight className="w-5 h-5 text-subtle group-hover:text-accent transition-colors" />
-            </div>
-          </CardBody>
-        </Card>
-      )}
-    />
+    <PageHeader title="Manifesto" description={PLU.name} icon={<BookOpen className="w-5 h-5" />}>
+      <article className="max-w-md mx-auto px-4 pt-4 pb-28 space-y-4">
+        <p className="text-center text-sm font-black uppercase tracking-wider text-text">{PLU.motto}</p>
+
+        <Card><CardBody>
+          <h2 className="text-lg font-bold text-text mb-2">Our vision</h2>
+          <p className="text-muted leading-relaxed">{PLU.vision}</p>
+        </CardBody></Card>
+
+        <Card><CardBody>
+          <h2 className="text-lg font-bold text-text mb-2">Our mission</h2>
+          <p className="text-muted leading-relaxed">{PLU.mission}</p>
+        </CardBody></Card>
+
+        <Card><CardBody>
+          <h2 className="text-lg font-bold text-text mb-3">Core values</h2>
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {PLU.coreValues.map(v => (
+              <li key={v} className="flex items-start gap-2 text-sm text-text">
+                <span aria-hidden="true" className="mt-1.5 w-2 h-2 rounded-full bg-plu-red shrink-0" />{v}
+              </li>
+            ))}
+          </ul>
+        </CardBody></Card>
+
+        <Card><CardBody>
+          <h2 className="text-lg font-bold text-text mb-3">Our history</h2>
+          <ol className="border-l-2 border-border ml-1 space-y-4">
+            {PLU.history.map(h => (
+              <li key={h.date} className="pl-4 relative">
+                <span aria-hidden="true" className="absolute -left-[7px] top-1.5 w-3 h-3 rounded-full bg-plu-yellow ring-2 ring-surface" />
+                <p className="text-xs font-bold uppercase tracking-wide text-muted">{h.date}</p>
+                <p className="text-sm text-text">{h.event}</p>
+              </li>
+            ))}
+          </ol>
+        </CardBody></Card>
+
+        <p className="text-xs text-center text-muted">
+          Head office: {PLU.headOffice} · <a href={PLU.website} target="_blank" rel="noopener noreferrer" className="underline text-text">{PLU.website.replace("https://", "")}</a>
+        </p>
+      </article>
+    </PageHeader>
   );
 }
