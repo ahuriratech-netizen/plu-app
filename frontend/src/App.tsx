@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { RoleGuard, ROLE_HIERARCHY } from "./components/RoleGuard";
 import BottomNav from "./components/BottomNav";
+import { ServerStatus } from "./components/ServerStatus";
 import { AnimatedRoutes } from "./components/PageTransition";
 import Dashboard from "./pages/Dashboard";
 import Settings from "./pages/Settings";
@@ -83,6 +84,7 @@ export default function App() {
         </AnimatedRoutes>
       </Suspense>
       </main>
+      <ServerStatus />
       <BottomNav />
     </BrowserRouter>
   );

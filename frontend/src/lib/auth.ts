@@ -1,18 +1,26 @@
 import { create } from "zustand";
 import { api } from "../lib/apiBase";
+import { wakeServer, isTransient } from "./server";
+
+/** POST to an auth endpoint. Waits for a sleeping server and retries once if no answer arrived. */
+async function authPost(path: string, payload: unknown) {
+  const send = () => fetch(api(path), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+  let r: Response;
+  try { r = await send(); }
+  catch { await wakeServer(); r = await send(); } // no answer at all, so nothing was processed: safe to resend
+  if (isTransient(r.status) && (await wakeServer())) r = await send(); // gateway error: the server never handled it
+  let body: any = {};
+  try { body = await r.json(); } catch { /* error page instead of JSON */ }
+  if (!r.ok) throw { response: { status: r.status, data: body } };
+  return body;
+}
 
 export const useAuth = create<any>((set) => ({
   token: localStorage.getItem("plu_token"),
   member: JSON.parse(localStorage.getItem("plu_member") || "null"),
 
   login: async (identifier: string, pin: string, rememberMe = false) => {
-    const r = await fetch(api("/auth/login"), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ identifier, pin, rememberMe }),
-    });
-    const body = await r.json();
-    if (!r.ok) throw { response: { status: r.status, data: body } };
+    const body = await authPost("/auth/login", { identifier, pin, rememberMe });
     if (body.mfaRequired) return { mfaRequired: true, mfaToken: body.mfaToken };
     localStorage.setItem("plu_token", body.token);
     localStorage.setItem("plu_member", JSON.stringify(body.member));
@@ -21,13 +29,7 @@ export const useAuth = create<any>((set) => ({
   },
 
   verifyMfa: async (mfaToken: string, code: string, rememberMe = false) => {
-    const r = await fetch(api("/auth/mfa/verify"), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mfaToken, code, rememberMe }),
-    });
-    const body = await r.json();
-    if (!r.ok) throw { response: { status: r.status, data: body } };
+    const body = await authPost("/auth/mfa/verify", { mfaToken, code, rememberMe });
     localStorage.setItem("plu_token", body.token);
     localStorage.setItem("plu_member", JSON.stringify(body.member));
     set({ token: body.token, member: body.member });

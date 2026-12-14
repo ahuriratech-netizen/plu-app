@@ -1,4 +1,5 @@
-﻿import { handleUnauthorized } from "./session";
+import { handleUnauthorized } from "./session";
+import { wakeServer, isTransient } from "./server";
 
 const BASE = import.meta.env.VITE_API_URL || "/api";
 
@@ -8,13 +9,14 @@ export function api(path: string): string {
 }
 
 /**
- * apiFetch - fetch with automatic auth header + 8s timeout.
+ * apiFetch - fetch with automatic auth header, a 60s timeout, and one retry
+ * of reads while the server wakes up.
  * Use this instead of raw fetch() for all API calls.
  */
-export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
+export async function apiFetch(path: string, init: RequestInit = {}, retried = false): Promise<Response> {
   const url = path.startsWith("/api") || path.startsWith("http") ? path : api(path);
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 8000);
+  const timeoutId = setTimeout(() => controller.abort(), 60000);
 
   const token = localStorage.getItem("plu_token");
   const headers: Record<string, string> = {
@@ -28,12 +30,20 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
   }
 
   try {
-    const res = await fetch(url, { ...init, headers, signal: controller.signal });
+    const isRead = !init.method || init.method.toUpperCase() === "GET";
+    let res: Response;
+    try {
+      res = await fetch(url, { ...init, headers, signal: controller.signal });
+    } catch (err: any) {
+      if (!retried && isRead && err.name !== "AbortError" && (await wakeServer())) return apiFetch(path, init, true);
+      throw err;
+    }
+    if (!retried && isRead && isTransient(res.status) && (await wakeServer())) return apiFetch(path, init, true);
     if (res.status === 401) handleUnauthorized(url);
     return res;
   } catch (err: any) {
     if (err.name === "AbortError") {
-      throw new Error("Request timed out after 8s. Check your connection.");
+      throw new Error("The PLU server took too long to answer. Check your connection and try again.");
     }
     throw err;
   } finally {

@@ -103,7 +103,10 @@ export default function Splash() {
     const msg = err?.response?.data?.error || err?.response?.data?.message;
     if (msg) return msg;
     if (!err?.response || err?.code === "ERR_NETWORK")
-      return t("auth.errors.network");
+      return navigator.onLine === false
+        ? "You are offline. Connect to the internet and try again."
+        : "Could not reach the PLU server. Please wait a moment and try again.";
+    if ([502, 503, 504].includes(status)) return "The PLU server is starting up. Please try again in a few seconds.";
     if (status === 429) return t("auth.errors.rateLimit");
     if (status === 401) return t("auth.errors.invalidCredentials");
     return "Something went wrong (" + (status || "network") + ").";
