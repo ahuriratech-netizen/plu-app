@@ -46,9 +46,19 @@ export default function CorrReport() {
 
   async function submit() {
     if (!form.consentGiven) { setErr("You must agree to the declaration."); return; }
+    if (!form.isAnonymous && (!form.reporterName.trim() || !form.reporterPhone.trim())) { setErr("Enter your name and phone number, or choose to report anonymously."); return; }
     setBusy(true); setErr("");
     try {
-      const payload: any = { category: form.category, severity: form.severity, description: form.description.trim(), location: form.location, region: form.region || undefined, isAnonymous: form.isAnonymous, website: form.website };
+      // The server's "category" is the reporting mode; corruption type and severity travel with the text.
+      const typeLabel = CATEGORIES.find(c => c.value === form.category)?.label || form.category;
+      const sevLabel = (SEVERITIES.find(x => x.value === form.severity)?.label || form.severity).split(" — ")[0];
+      const summary = `Type: ${typeLabel} · Severity: ${sevLabel}`;
+      const payload: any = {
+        category: form.isAnonymous ? "ANONYMOUS" : "STRAIGHTFORWARD",
+        description: `[${summary}]\n\n${form.description.trim()}`,
+        evidenceNote: summary,
+        location: form.location, region: form.region || undefined, isAnonymous: form.isAnonymous, website: form.website,
+      };
       if (!form.isAnonymous) { payload.reporterName = form.reporterName; payload.reporterPhone = form.reporterPhone; }
       const res = await api.post("/corruption", payload);
       setTrackingCode(res.data.trackingCode || res.data.code || "");
@@ -57,7 +67,7 @@ export default function CorrReport() {
   }
 
   if (trackingCode) return (
-    <div className="mx-auto animate-page-in">
+    <div className="max-w-md mx-auto px-4 pt-2 pb-28 animate-page-in">
       <Card className="border-2 border-success/30 bg-success/5">
         <CardBody className="text-center space-y-4 p-8">
           <CheckCircle className="w-16 h-16 text-success mx-auto" />
@@ -90,7 +100,7 @@ export default function CorrReport() {
   );
 
   return (
-    <div className="mx-auto animate-page-in">
+    <div className="max-w-md mx-auto px-4 pt-2 pb-28 animate-page-in">
       <PageHeader title="Report Corruption" description="Your identity is protected. Encrypted under whistleblower standards." />
 
       <Card className="mb-4"><CardBody className="p-3">
