@@ -155,11 +155,11 @@ export default function DiasporaLocationSelect({ value, onChange, errors = {} }:
         <ChevronLeft className="w-3 h-3" /> Change origin district
       </button>
 
-      <div className="bg-emerald-500/10 border border-emerald-400/30 rounded-xl p-3 mb-3 flex items-start gap-2">
-        <Check className="w-4 h-4 text-emerald-400 mt-0.5 flex-shrink-0" />
-        <div className="text-[11px] text-emerald-200 leading-snug">
+      <div className="bg-plu-yellow/10 border border-plu-yellow/40 rounded-xl p-3 mb-3 flex items-start gap-2">
+        <Check className="w-4 h-4 text-plu-yellow mt-0.5 flex-shrink-0" />
+        <div className="text-[11px] text-white leading-snug">
           <p className="font-bold">{country?.name} · {value.city}</p>
-          <p className="text-emerald-300/80">Origin: {value.originDistrict} ({regionOfDistrict(value.originDistrict) || "-"})</p>
+          <p className="text-white/75">Origin: {value.originDistrict} ({regionOfDistrict(value.originDistrict) || "-"})</p>
         </div>
       </div>
 

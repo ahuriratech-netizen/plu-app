@@ -79,7 +79,7 @@ export default function CorrTrack() {
                   {i < STAGES.length - 1 && <div className={"w-0.5 h-10 " + (i < currentIdx ? "bg-accent" : "bg-surface-alt")} />}
                 </div>
                 <div className="pb-3 flex-1">
-                  <p className={"text-sm font-bold " + (curr ? "text-text" : done ? "text-text" : "text-subtle")}>{s.label} {curr && <span className="text-xs text-accent">(current)</span>}</p>
+                  <p className={"text-sm font-bold " + (curr ? "text-text" : done ? "text-text" : "text-subtle")}>{s.label} {curr && <span className="text-xs font-black text-plu-red">(current)</span>}</p>
                   <p className={"text-xs " + (done ? "text-muted" : "text-subtle")}>{s.desc}</p>
                 </div>
               </div>

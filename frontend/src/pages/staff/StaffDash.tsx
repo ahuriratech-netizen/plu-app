@@ -10,7 +10,7 @@ const COLOR_MAP: Record<string, { bg: string; text: string }> = {
   investigation: { bg: "bg-warning/10", text: "text-warning" },
   prosecution:   { bg: "bg-error/10",   text: "text-error" },
   court:         { bg: "bg-success/10", text: "text-success" },
-  superadmin:    { bg: "bg-accent/10",  text: "text-accent" },
+  superadmin:    { bg: "bg-accent/20",  text: "text-text" },
 };
 
 export default function StaffDash({ role, title, color }: { role: string; title: string; color: string }) {

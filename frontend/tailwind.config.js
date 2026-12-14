@@ -10,8 +10,8 @@ export default {
   theme: {
     extend: {
       colors: {
-        accent: "#E5B800",
-        "accent-hover": "#d4a700",
+        accent: "#FFD400",
+        "accent-hover": "#EBC300",
         // PLU brand palette (yellow dominant, red, black) — from the original design
         brand: { yellow: "#FFD400", red: "#E60012", black: "#0B0B0B" },
         plu: { yellow: "#FFD400", red: "#E60012", ink: "#0B0B0B", paper: "#E9E4DA", gold: "#D4AF37" },

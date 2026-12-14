@@ -85,7 +85,8 @@ export function PageHeader({ icon, title, description, actions, children }: Prop
 
   return (
     <div className="min-h-screen flex flex-col bg-ink-50 dark:bg-plu-ink">
-      <header className="print:hidden sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-border px-2 sm:px-4 h-16 flex items-center justify-between gap-2 shadow-sm">
+      <header className="print:hidden sticky top-0 z-40 bg-surface/90 backdrop-blur-md px-2 sm:px-4 h-16 flex items-center justify-between gap-2 shadow-sm">
+        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 flex h-[3px]"><span className="flex-1 bg-plu-ink dark:bg-white/80" /><span className="flex-1 bg-plu-yellow" /><span className="flex-1 bg-plu-red" /></div>
         <div className="flex items-center gap-1 sm:gap-2 min-w-0">
           {pathname !== "/dashboard" && (
             <button type="button" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/dashboard"))} aria-label="Go back" className={ICON_BTN}>
@@ -121,7 +122,7 @@ export function PageHeader({ icon, title, description, actions, children }: Prop
         </div>
       </header>
 
-      <div className="flex-1 w-full">{children}</div>
+      <div key={pathname} className="flex-1 w-full animate-page-in">{children}</div>
 
       <MoreDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
     </div>

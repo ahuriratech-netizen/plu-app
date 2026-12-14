@@ -17,20 +17,21 @@
   --c-warning: 245 158 11;
 
   /* Used directly as var(--plu-*) in Button and corruption pages */
-  --plu-accent: #E5B800;
-  --plu-accent-hover: #D4A700;
+  --plu-accent: #FFD400;
+  --plu-accent-hover: #EBC300;
   --plu-accent-contrast: #000000;
-  --plu-danger: #D4141C;
-  --plu-danger-hover: #B01017;
+  --plu-danger: #E60012;
+  --plu-danger-hover: #C20010;
 }
 
 .dark {
-  --c-surface: 30 41 59;
-  --c-surface-alt: 41 52 71;
-  --c-border: 51 65 85;
-  --c-text: 248 250 252;
-  --c-muted: 148 163 184;
-  --c-subtle: 100 116 139;
+  /* PLU night: warm blacks, not slate blue */
+  --c-surface: 24 24 24;
+  --c-surface-alt: 38 38 38;
+  --c-border: 56 56 56;
+  --c-text: 250 250 247;
+  --c-muted: 175 175 168;
+  --c-subtle: 130 130 124;
 }
 
 @layer base {
@@ -38,7 +39,8 @@
     @apply bg-gray-50 text-gray-900 font-sans antialiased;
   }
   .dark body {
-    @apply bg-gray-950 text-gray-100;
+    @apply text-gray-100;
+    background-color: #0B0B0B;
   }
 }
 
@@ -82,3 +84,10 @@
 /* Baseline visible focus for anything without its own focus style. */
 :focus-visible { outline: 2px solid #8A6A00; outline-offset: 2px; }
 .dark :focus-visible { outline-color: #FFD400; }
+
+/* Printing: only page content (e.g. the membership card), in true colours, on A4. */
+@media print {
+  @page { size: A4; margin: 12mm; }
+  html, body { background: #fff !important; }
+  nav, .skip-link, [data-print="hide"] { display: none !important; }
+}
