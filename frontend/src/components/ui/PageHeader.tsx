@@ -1,5 +1,5 @@
 ﻿import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Bell, User, ChevronLeft, Menu } from "lucide-react";
 import MoreDrawer from "../MoreDrawer";
 import DarkModeToggle from "../DarkModeToggle";
@@ -43,6 +43,7 @@ function useUnreadCount() {
  */
 export function PageHeader({ icon, title, description, actions, children }: Props) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const unread = useUnreadCount();
 
@@ -55,7 +56,19 @@ export function PageHeader({ icon, title, description, actions, children }: Prop
 
   if (children === undefined) {
     return (
-      <header className="flex flex-wrap items-start justify-between gap-3 py-4 sm:py-6">
+      <>
+      <div className="flex items-center justify-between -mx-2 pt-1 print:hidden">
+        {pathname !== "/dashboard" ? (
+          <button type="button" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/dashboard"))} aria-label="Go back" className={ICON_BTN}>
+            <ChevronLeft size={24} aria-hidden="true" />
+          </button>
+        ) : <span />}
+        <button type="button" onClick={() => setDrawerOpen(true)} aria-label="Open menu: all pages"
+          aria-haspopup="dialog" aria-expanded={drawerOpen} className={ICON_BTN}>
+          <Menu size={20} aria-hidden="true" />
+        </button>
+      </div>
+      <header className="flex flex-wrap items-start justify-between gap-3 pb-4 sm:pb-6">
         <div className="flex items-center gap-3 min-w-0">
           {icon && <span aria-hidden="true" className="shrink-0">{icon}</span>}
           <div className="min-w-0">
@@ -65,16 +78,20 @@ export function PageHeader({ icon, title, description, actions, children }: Prop
         </div>
         {actions && <div className="flex gap-2 shrink-0">{actions}</div>}
       </header>
+      <MoreDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
+      </>
     );
   }
 
   return (
     <div className="min-h-screen flex flex-col bg-ink-50 dark:bg-plu-ink">
-      <header className="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-border px-2 sm:px-4 h-16 flex items-center justify-between gap-2 shadow-sm">
+      <header className="print:hidden sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-border px-2 sm:px-4 h-16 flex items-center justify-between gap-2 shadow-sm">
         <div className="flex items-center gap-1 sm:gap-2 min-w-0">
-          <button type="button" onClick={() => navigate(-1)} aria-label="Go back" className={ICON_BTN}>
-            <ChevronLeft size={24} aria-hidden="true" />
-          </button>
+          {pathname !== "/dashboard" && (
+            <button type="button" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/dashboard"))} aria-label="Go back" className={ICON_BTN}>
+              <ChevronLeft size={24} aria-hidden="true" />
+            </button>
+          )}
           {icon && <span aria-hidden="true" className="shrink-0 hidden sm:inline-flex">{icon}</span>}
           <div className="min-w-0">
             <h1 className="text-base sm:text-lg font-black text-text leading-tight truncate">{title}</h1>
@@ -93,7 +110,7 @@ export function PageHeader({ icon, title, description, actions, children }: Prop
               </span>
             )}
           </button>
-          <DarkModeToggle />
+          <DarkModeToggle className={ICON_BTN} />
           <button type="button" onClick={() => navigate("/settings")} aria-label="Your profile" className={ICON_BTN}>
             <User size={20} aria-hidden="true" />
           </button>

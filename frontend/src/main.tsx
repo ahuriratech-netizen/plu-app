@@ -6,6 +6,9 @@ import App from "./App";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { registerSW } from "virtual:pwa-register";
 
+// Apply the saved theme before the first paint (no light flash in dark mode).
+if (localStorage.getItem("theme") === "dark") document.documentElement.classList.add("dark");
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ErrorBoundary>
