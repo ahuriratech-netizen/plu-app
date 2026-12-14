@@ -18,6 +18,7 @@ export default {
         ink: { 50: "#F7F7F8", 100: "#EEEFF1", 200: "#D5D7DC", 300: "#B0B4BC", 400: "#7C8290", 500: "#565D6B", 600: "#3D434E", 700: "#2A2F38", 800: "#181B20", 900: "#0B0B0B" },
         // Semantic theme colours (light/dark values live in src/index.css)
         surface: channel("surface"),
+        "surface-alt": channel("surface-alt"),
         border: channel("border"),
         text: channel("text"),
         muted: channel("muted"),

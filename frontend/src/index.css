@@ -6,6 +6,7 @@
    modifiers (bg-error/10, text-text/80) work; see tailwind.config.js. */
 :root {
   --c-surface: 255 255 255;
+  --c-surface-alt: 243 244 246;
   --c-border: 229 229 229;
   --c-text: 17 17 17;
   --c-muted: 102 102 102;
@@ -25,6 +26,7 @@
 
 .dark {
   --c-surface: 30 41 59;
+  --c-surface-alt: 41 52 71;
   --c-border: 51 65 85;
   --c-text: 248 250 252;
   --c-muted: 148 163 184;
