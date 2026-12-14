@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth, requestReset, confirmReset, register as apiRegister } from "../lib/auth";
+import { api as apiUrl } from "../lib/apiBase";
 import { useTranslation } from "react-i18next";
 import { PLU } from "../data/plu";
 import UgandaLocationSelect, { type UgandaLocation } from "../components/UgandaLocationSelect";
@@ -51,12 +52,7 @@ export default function Splash() {
   const [regSex, setRegSex] = useState<"MALE"|"FEMALE"|"">("");
   const [regAge, setRegAge] = useState("");
   const [regPathway, setRegPathway] = useState<"UGANDA"|"DIASPORA">("UGANDA");
-  const [regLocationObj, setRegLocationObj] = useState<UgandaLocation>({ region: "", district: "", county: "", subCounty: "", parish: "", village: "" });
-  const [regLocation, setRegLocation] = useState("");
-  const [regSubCounty, setRegSubCounty] = useState("");
-  const [regVillage, setRegVillage] = useState("");
-  const [regCountry, setRegCountry] = useState("");
-  const [regDiaspora, setRegDiaspora] = useState<DiasporaLocation>({ countryCode: "", city: "", regionState: "", postalCode: "", streetAddress: "", originDistrict: "", emergencyName: "", emergencyPhone: "" });
+  const [regLocationObj, setRegLocationObj] = useState<UgandaLocation>({ region: "", district: "", county: "", subCounty: "", parish: "", village: "" });  const [regDiaspora, setRegDiaspora] = useState<DiasporaLocation>({ countryCode: "", city: "", regionState: "", postalCode: "", streetAddress: "", originDistrict: "", emergencyName: "", emergencyPhone: "" });
   const [regIdentity, setRegIdentity] = useState("");
   const [regPhoto, setRegPhoto] = useState<File | null>(null);
   const [regPhotoPreview, setRegPhotoPreview] = useState<string>("");
@@ -77,7 +73,7 @@ export default function Splash() {
   const selfieRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (isRegisterLink || sessionStorage.getItem("plu_splash_seen")) { setShowLogin(true); return; }
+    if (isRegisterLink || sessionStorage.getItem("plu_splash_seen") || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { setShowLogin(true); return; }
     const t = setTimeout(() => {
       setExiting(true);
       setTimeout(() => {
@@ -227,9 +223,7 @@ export default function Splash() {
     if (!allowed.includes(file.type.toLowerCase())) {
       setRegPhotoError("Only JPG, PNG, or WEBP allowed");
       return;
-    }
-    console.log('HANDLE_PHOTO_FILE_CALLED', file.name, file.size);
-    setRegPhoto(file);
+    }    setRegPhoto(file);
     const reader = new FileReader();
     reader.onload = () => setRegPhotoPreview(String(reader.result || ""));
     reader.readAsDataURL(file);
@@ -244,9 +238,7 @@ export default function Splash() {
   }
 
   async function submitRegister(e: React.FormEvent) {
-    e.preventDefault();
-    console.log("SUBMIT_REGISTER_CHECK", { regPhoto, hasPhoto: !!regPhoto });
-    setError(""); setSuccess("");
+    e.preventDefault();    setError(""); setSuccess("");
     const fe: { [k: string]: string } = {};
     if (!regName.trim() || regName.trim().length < 2) fe.regName = "Enter your full name";
     else if (regName.trim().length > 80) fe.regName = "Name is too long";
@@ -257,12 +249,13 @@ export default function Splash() {
     if (!regPin || !/^\d{6}$/.test(regPin)) fe.regPin = "PIN must be exactly 6 digits";
     if (!regSex) fe.regSex = "Select your sex";
     if (!regAge || Number(regAge) < 16) fe.regAge = "You must be 16 or older";
+    // Validate the values the location picker actually fills in
     if (regPathway === "UGANDA") {
-      if (!regLocation.trim()) fe.regLocation = "District is required";
-      if (!regSubCounty.trim()) fe.regSubCounty = "Sub-county is required";
-      if (!regVillage.trim()) fe.regVillage = "Village is required";
+      if (!regLocationObj.district.trim()) fe.regLocation = "District is required";
+      if (!regLocationObj.subCounty.trim()) fe.regSubCounty = "Sub-county is required";
+      if (!regLocationObj.village.trim()) fe.regVillage = "Village is required";
     }
-    if (regPathway === "DIASPORA" && !regCountry.trim()) fe.regCountry = "Country required";
+    if (regPathway === "DIASPORA" && !regDiaspora.countryCode.trim()) fe.regCountry = "Country required";
     if (regIdentity && regIdentity.trim() !== "") {
       if (regIdentity.length > 14) fe.regIdentity = "ID number is too long (max 14)";
       const normalized = regIdentity.trim().toUpperCase();
@@ -290,7 +283,7 @@ export default function Splash() {
   if (regLocationObj.region) fd.append("region", regLocationObj.region);
   if (regLocationObj.county) fd.append("county", regLocationObj.county);
   if (regLocationObj.parish) fd.append("parish", regLocationObj.parish);
-      if (regLocation.trim()) fd.append("location", regLocationObj.district);
+      if (regLocationObj.district.trim()) fd.append("location", regLocationObj.district);
       if (regLocationObj.subCounty.trim()) fd.append("subCounty", regLocationObj.subCounty.trim());
       if (regLocationObj.village.trim()) fd.append("village", regLocationObj.village.trim());
       if (regDiaspora.countryCode) fd.append("country", regDiaspora.countryCode);
@@ -307,7 +300,7 @@ export default function Splash() {
       fd.append("consent", "true");
       if (regPhoto) fd.append("photo", regPhoto);
 
-      const r = await fetch("/api/auth/register", {
+      const r = await fetch(apiUrl("/auth/register"), {
         method: "POST",
         body: fd,
       });
@@ -316,13 +309,15 @@ export default function Splash() {
       if (body.token) {
         localStorage.setItem("plu_token", body.token);
         localStorage.setItem("plu_member", JSON.stringify(body.member));
+        // Update the live session too, otherwise "Continue to Dashboard" bounces back here
+        useAuth.setState({ token: body.token, member: body.member });
         setRegSuccessPc(body.member?.pcNumber || "");
       }
       setView("success");
     } catch (err: any) { setError(explainError(err)); }
     finally { setBusy(false); }
   }
-  return (<div className="fixed inset-0 z-50 overflow-hidden bg-ink-900 font-sans">
+  return (<div className="plu-splash fixed inset-0 z-50 overflow-hidden bg-ink-900 font-sans">
       {showLogin && (
         <div className="absolute inset-0 z-50 flex flex-col overflow-y-auto" style={{ animation: "loginFadeIn 1s ease-out" }}>
           <div className="absolute inset-0 z-0 overflow-hidden">
@@ -482,7 +477,7 @@ export default function Splash() {
                           I agree to the{" "}
                           <button type="button" onClick={() => setModal("terms")} className="hover:text-plu-yellow transition py-2 px-1">Terms</button>{" "}
                           and{" "}
-                          <a href="/privacy" className="text-plu-yellow/90 hover:text-plu-yellow underline">Privacy Policy</a>
+                          <button type="button" onClick={() => setModal("privacy")} className="text-plu-yellow/90 hover:text-plu-yellow underline">Privacy Policy</button>
                         </span>
                       </label>
                       {fieldError.consent && (
@@ -638,10 +633,13 @@ export default function Splash() {
                         />
                       </>
                     ) : (
+                      <>
                       <DiasporaLocationSelect
                         value={regDiaspora}
                         onChange={setRegDiaspora}
                       />
+                      {fieldError.regCountry && <p role="alert" className="text-[11px] text-plu-red/90">{fieldError.regCountry}</p>}
+                      </>
                     )}
 
                     <label className="flex items-start gap-2 cursor-pointer select-none pt-1">
@@ -689,7 +687,7 @@ export default function Splash() {
                         </li>
                         <li className="flex items-start gap-2">
                           <span className="text-plu-yellow mt-0.5">●</span>
-                          <span>A confirmation email has been sent to your registered address.</span>
+                          <span>Write down your PC number and PIN. You need them to sign in.</span>
                         </li>
                         <li className="flex items-start gap-2">
                           <span className="text-plu-yellow mt-0.5">●</span>
@@ -810,6 +808,10 @@ export default function Splash() {
 
       {!showLogin && (
         <>
+          <button type="button" onClick={() => { sessionStorage.setItem("plu_splash_seen", "1"); setShowLogin(true); }}
+            className="absolute top-4 right-4 z-[60] px-4 py-2 min-h-[44px] rounded-full bg-black/70 text-white text-sm font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-plu-yellow">
+            Skip intro
+          </button>
           <div className={"absolute top-0 left-0 right-0 h-1/2 bg-[#e9e4da] overflow-hidden transition-transform duration-1000 ease-in-out z-40 " + (exiting ? "-translate-y-full" : "translate-y-0")}>
             <div className="absolute inset-0" style={{ animation: "pluPush 10s ease-out forwards" }}>
               <img src="/splash/mk-portrait.jpg" alt="Gen. Muhoozi" className="w-full h-full object-cover object-top" />
@@ -842,6 +844,7 @@ export default function Splash() {
         @keyframes loginFadeIn { 0% { opacity: 0; } 100% { opacity: 1; } }
         @keyframes slideUp { 0% { opacity: 0; transform: translateY(30px); } 100% { opacity: 1; transform: translateY(0); } }
         @keyframes kenBurns { 0% { transform: scale(1) translate(0, 0); } 100% { transform: scale(1.15) translate(-2%, -1%); } }
+        @media (prefers-reduced-motion: reduce) { .plu-splash *, .plu-splash { animation: none !important; transition: none !important; } }
         @keyframes shake { 0%,100%{transform:translateX(0)} 10%,30%,50%,70%,90%{transform:translateX(-5px)} 20%,40%,60%,80%{transform:translateX(5px)} }
       `}</style>
     </div>
