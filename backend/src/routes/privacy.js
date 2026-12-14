@@ -65,6 +65,18 @@ router.post("/erase", requireAuth, async (req, res) => {
         phone: `erased-${pseudonym}`,
         email: `${pseudonym}@erased.local`,
         location: "Erased",
+        // Every other field that can identify the person.
+        photoPath: null,
+        identityNumber: null,
+        county: null,
+        subCounty: null,
+        parish: null,
+        village: null,
+        regionState: null,
+        postalCode: null,
+        streetAddress: null,
+        emergencyName: null,
+        emergencyPhone: null,
       },
     });
     await writeAudit({

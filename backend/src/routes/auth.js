@@ -12,6 +12,7 @@ import { sendEmail } from "../lib/mailer.js";
 import { registerSchema, loginSchema } from "../validators/auth.js";
 import { uploadPhoto } from "../middleware/photoUpload.js";
 import { DISTRICT_REGION } from "../data/regions.js";
+import { requireAuth } from "../middleware/auth.js";
 import rateLimit from "express-rate-limit";
 
 const authLimiter = rateLimit({
@@ -326,6 +327,26 @@ router.post("/reset", async (req, res, next) => {
       data: { pinHash, resetToken: null, resetExpires: null },
     });
     await writeAudit({ action: "PIN_RESET", actorPc: member.pcNumber, targetPc: member.pcNumber });
+    res.json({ ok: true });
+  } catch (err) { next(err); }
+});
+
+// POST /api/auth/change-pin { currentPin, newPin } - signed-in member changes their PIN.
+// A wrong current PIN returns 400 (not 401) so the app does not treat it as an expired session.
+router.post("/change-pin", authLimiter, requireAuth, async (req, res, next) => {
+  try {
+    const { currentPin, newPin } = req.body || {};
+    if (!/^\d{6}$/.test(String(currentPin || "")) || !/^\d{6}$/.test(String(newPin || ""))) {
+      return res.status(400).json({ error: "Both PINs must be exactly 6 digits." });
+    }
+    if (currentPin === newPin) return res.status(400).json({ error: "The new PIN must be different from the current PIN." });
+    const member = await prisma.member.findUnique({ where: { id: req.member.id } });
+    if (!member || !(await bcrypt.compare(String(currentPin), member.pinHash))) {
+      return res.status(400).json({ error: "Your current PIN is incorrect." });
+    }
+    const pinHash = await bcrypt.hash(String(newPin), Number(process.env.PIN_SALT_ROUNDS || 12));
+    await prisma.member.update({ where: { id: member.id }, data: { pinHash } });
+    await writeAudit({ action: "PIN_CHANGED", actorPc: member.pcNumber, targetPc: member.pcNumber, meta: {} });
     res.json({ ok: true });
   } catch (err) { next(err); }
 });
