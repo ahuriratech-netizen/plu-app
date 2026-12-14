@@ -9,7 +9,7 @@ import { getUserRole } from "./RoleGuard";
  * with the auth store member, /api/verify results and admin list rows alike.
  */
 
-export const VERIFY_BASE_URL = "https://plu-app.pages.dev/verify/";
+export const VERIFY_BASE_URL = "https://plu-app-efn.pages.dev/verify/";
 export const NOT_PROVIDED = "Not provided";
 
 type Variant = "compact" | "standard" | "hero";
