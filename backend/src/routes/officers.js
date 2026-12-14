@@ -5,12 +5,17 @@ import { requireAuth, requireCapability } from "../middleware/auth.js";
 
 const router = Router();
 
+// Personal fields that are never shown in the public directory.
+const PRIVATE_FIELDS = ["identityNumber", "dateOfBirth", "maritalStatus", "sex", "village", "parish", "subCounty", "county", "linkedMemberId"];
+
 function serialize(officer, includePrivate) {
   const base = { ...officer };
-  if (!includePrivate && !officer.publicContact) {
-    delete base.phone;
-    delete base.email;
-    delete base.identityNumber;
+  if (!includePrivate) {
+    for (const f of PRIVATE_FIELDS) delete base[f];
+    if (!officer.publicContact) {
+      delete base.phone;
+      delete base.email;
+    }
   }
   return base;
 }
