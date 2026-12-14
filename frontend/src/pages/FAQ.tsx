@@ -6,8 +6,8 @@ import { Card } from "../components/ui/Card";
 export default function FAQ() {
   const [openId, setOpenId] = useState<number | null>(null);
   const faqs = [
-    { id: 1, q: "How do I get my PC number?",  a: "Your PC number is generated automatically upon registration and verification." },
-    { id: 2, q: "Is my data safe?",            a: "Yes. We use strict encryption and comply with the Uganda DPPA 2019 data protection act." },
+    { id: 1, q: "How do I get my PC number?",  a: "Your PC number is issued immediately when you create an account. It is shown on the success screen and on your card." },
+    { id: 2, q: "Is my data safe?",            a: "Your PIN is never stored in readable form, connections are encrypted (HTTPS), and only authorised party staff can see member details. You can ask the party to show, correct or delete your data under the Uganda Data Protection and Privacy Act 2019." },
     { id: 3, q: "Can I report anonymously?",   a: "Yes, our corruption reporting tool allows fully anonymous submissions." },
   ];
 
