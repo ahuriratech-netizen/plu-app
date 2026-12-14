@@ -117,7 +117,7 @@ export default function Settings() {
 
   return (
     <PageHeader title="Settings" description="Your card, account and privacy">
-      <div className="w-full max-w-md mx-auto px-4 pt-4 pb-32 space-y-6">
+      <div className="w-full max-w-md mx-auto px-4 pt-4 pb-32 space-y-6 print:max-w-none print:p-0">
         <section aria-label="Your PLU card" className="space-y-2">
           <PLUCard member={member} variant="standard" />
           <div className="flex justify-end print:hidden">
