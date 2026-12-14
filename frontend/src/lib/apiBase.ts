@@ -1,4 +1,6 @@
-﻿const BASE = import.meta.env.VITE_API_URL || "/api";
+﻿import { handleUnauthorized } from "./session";
+
+const BASE = import.meta.env.VITE_API_URL || "/api";
 
 export function api(path: string): string {
   const clean = path.startsWith("/api") ? path.slice(4) : path;
@@ -26,7 +28,9 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
   }
 
   try {
-    return await fetch(url, { ...init, headers, signal: controller.signal });
+    const res = await fetch(url, { ...init, headers, signal: controller.signal });
+    if (res.status === 401) handleUnauthorized(url);
+    return res;
   } catch (err: any) {
     if (err.name === "AbortError") {
       throw new Error("Request timed out after 8s. Check your connection.");

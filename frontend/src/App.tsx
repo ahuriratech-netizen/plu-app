@@ -6,7 +6,7 @@ import { AnimatedRoutes } from "./components/PageTransition";
 import Dashboard from "./pages/Dashboard";
 import Settings from "./pages/Settings";
 import Members from "./pages/Members";
-const Splash = lazy(() => import("./pages/Splash"));
+import Splash from "./pages/Splash";
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Report = lazy(() => import("./pages/corruption/Report"));
 const Track = lazy(() => import("./pages/corruption/Track"));

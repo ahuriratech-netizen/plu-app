@@ -25,9 +25,12 @@ export default function Splash() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   // /register (shareable link / QR code) opens the signup form directly
-  const isRegisterLink = useLocation().pathname === "/register";
+  const loc = useLocation();
+  const isRegisterLink = loc.pathname === "/register";
+  const sessionExpired = new URLSearchParams(loc.search).has("expired");
   const login = useAuth((s: any) => s.login);
   const verifyMfa = useAuth((s: any) => s.verifyMfa);
+  const signedInMember = useAuth((s: any) => s.member);
 
   const [exiting, setExiting] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
@@ -40,7 +43,7 @@ export default function Splash() {
   const [rememberMe, setRememberMe] = useState(false);
   const [consent, setConsent] = useState(false);
 
-  const [error, setError] = useState("");
+  const [error, setError] = useState(sessionExpired ? "Your session has expired. Please sign in again." : "");
   const [fieldError, setFieldError] = useState<{ [k: string]: string }>({});
   const [success, setSuccess] = useState("");
   const [busy, setBusy] = useState(false);
@@ -73,7 +76,7 @@ export default function Splash() {
   const selfieRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (isRegisterLink || sessionStorage.getItem("plu_splash_seen") || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { setShowLogin(true); return; }
+    if (isRegisterLink || sessionExpired || sessionStorage.getItem("plu_splash_seen") || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { setShowLogin(true); return; }
     const t = setTimeout(() => {
       setExiting(true);
       setTimeout(() => {
@@ -89,6 +92,11 @@ export default function Splash() {
     if (view === "login") firstRef.current?.focus();
     if (view === "mfa")   mfaRef.current?.focus();
   }, [showLogin, view]);
+
+  // Already signed in: go straight to the dashboard (except on the public signup link).
+  useEffect(() => {
+    if (signedInMember && !isRegisterLink && view !== "success") navigate("/dashboard", { replace: true });
+  }, []);
 
   function explainError(err: any): string {
     const status = err?.response?.status;
@@ -329,7 +337,7 @@ export default function Splash() {
           </div>
 
           <div className="relative z-10 flex flex-col min-h-screen">
-            <h1 className="sr-only">Sign in to PLU Mobi</h1>
+            <h2 className="sr-only">Sign in to PLU Mobi</h2>
 
             <header className="flex items-center justify-between px-6 pt-6 pb-4">
               <div className="flex items-center gap-2">
@@ -523,6 +531,7 @@ export default function Splash() {
                       <label className="block text-[10px] font-bold text-white/90 uppercase tracking-widest mb-1.5">ID Photo (required)</label>
                       <input
                         type="file"
+                        aria-label="ID photo"
                         accept="image/jpeg,image/jpg,image/png,image/webp"
                         capture="user"
                         onChange={(e) => {
