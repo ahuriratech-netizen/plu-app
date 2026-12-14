@@ -30,8 +30,9 @@ export const PLU = {
   ],
   leadership: [
     { role: "National Chairman", name: "Gen. Muhoozi Kainerugaba" },
-    { role: "Secretary General", name: "Twalla Fadil" },
-    { role: "Spokesperson", name: "Andrew Mwenda" },
+    { role: "National Vice Chairman", name: "Michael Nuwagira" },
+    { role: "General Secretary", name: "Hon. Fadil Twalla" },
+    { role: "Director of Communications", name: "Andrew Mwenda" },
   ],
   stats: {
     cadres: 96207,
