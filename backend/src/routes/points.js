@@ -6,14 +6,16 @@ import { awardPoints, getMemberRank } from "../lib/points.js";
 const router = express.Router();
 
 // Get points leaderboard
-router.get("/leaderboard", async (req, res, next) => {
+// Members only, and without PC numbers (use /api/leaderboard for the full board).
+router.get("/leaderboard", requireAuth, async (req, res, next) => {
   try {
     const top = await prisma.member.findMany({
+      where: { status: "ACTIVE" },
       orderBy: { points: "desc" },
       take: 20,
-      select: { id: true, name: true, pcNumber: true, points: true, region: true },
+      select: { name: true, points: true, region: true },
     });
-    res.json({ leaderboard: top });
+    res.json({ leaderboard: top.map(t => ({ ...t, name: String(t.name || "").split(/\s+/)[0] || "PLU member" })) });
   } catch (err) {
     next(err);
   }
