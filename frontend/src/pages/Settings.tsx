@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Lock, PencilLine, Download, Database, Trash2, LogOut, Moon, Printer, HelpCircle, Info } from "lucide-react";
-import { PLUCard } from "../components/PLUCard";
+import { Lock, PencilLine, Download, Database, Trash2, LogOut, Moon, HelpCircle, Info } from "lucide-react";
+import { MyCard } from "../components/MyCard";
 import { PageHeader } from "../components/ui/PageHeader";
 import { Card, CardBody } from "../components/ui/Card";
 import { Button } from "../components/ui/Button";
@@ -119,10 +119,7 @@ export default function Settings() {
     <PageHeader title="Settings" description="Your card, account and privacy">
       <div className="w-full max-w-md mx-auto px-4 pt-4 pb-32 space-y-6 print:max-w-none print:p-0">
         <section aria-label="Your PLU card" className="space-y-2">
-          <PLUCard member={member} variant="standard" />
-          <div className="flex justify-end print:hidden">
-            <Button variant="secondary" size="sm" onClick={() => window.print()}><Printer className="w-4 h-4" aria-hidden="true" /> Print or save card</Button>
-          </div>
+          <MyCard member={member} variant="standard" />
         </section>
 
         <div className="space-y-6 print:hidden">

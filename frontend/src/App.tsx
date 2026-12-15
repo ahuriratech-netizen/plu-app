@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { RoleGuard, ROLE_HIERARCHY } from "./components/RoleGuard";
 import BottomNav from "./components/BottomNav";
 import { ServerStatus } from "./components/ServerStatus";
+import { Toaster } from "sonner";
 import { AnimatedRoutes } from "./components/PageTransition";
 import Dashboard from "./pages/Dashboard";
 import Settings from "./pages/Settings";
@@ -85,6 +86,7 @@ export default function App() {
       </Suspense>
       </main>
       <ServerStatus />
+      <Toaster position="top-center" richColors closeButton toastOptions={{ style: { borderRadius: 14 } }} />
       <BottomNav />
     </BrowserRouter>
   );

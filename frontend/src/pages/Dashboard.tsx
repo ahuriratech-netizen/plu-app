@@ -9,7 +9,7 @@ import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useReducedMotion } from "../lib/useReducedMotion";
 import { PageHeader } from "../components/ui/PageHeader";
-import { PLUCard } from "../components/PLUCard";
+import { MyCard } from "../components/MyCard";
 import { getUserRole } from "../components/RoleGuard";
 import { PLU } from "../data/plu";
 
@@ -115,7 +115,7 @@ export default function Dashboard() {
         ) : null}
 
         {/* Card */}
-        {member && <motion.div variants={item}><PLUCard member={member} variant="hero" /></motion.div>}
+        {member && <motion.div variants={item}><MyCard member={member} variant="hero" /></motion.div>}
 
         {/* Quick actions */}
         <motion.div variants={item}>
