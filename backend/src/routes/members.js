@@ -213,70 +213,61 @@ router.patch("/me", requireAuth, async (req, res, next) => {
 
 // ---------------------------------------------------------------------------
 // POST /api/members/me/signature
-// Accepts base64 image data, saves, updates member record.
+// The holder's signature is compulsory and PERMANENT: it can be set once only.
+// It is stored in the database as a PNG data URL (so it survives server restarts,
+// which wipe the uploads folder on the hosting plan). Only an admin can reset it.
 // ---------------------------------------------------------------------------
+const PNG_DATA_URL = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/;
+const MAX_SIGNATURE_BYTES = 150 * 1024;
+
 router.post("/me/signature", requireAuth, async (req, res, next) => {
   try {
-    const { image } = req.body;
-    if (!image || !image.startsWith("data:image/")) {
-      return res.status(400).json({ error: "Invalid image data" });
-    }
-
-    const base64Data = image.replace(/^data:image\/\w+;base64,/, "");
-    const buffer = Buffer.from(base64Data, "base64");
-
-    const dir = path.join(process.cwd(), "uploads", "signatures");
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-
     if (req.member.signaturePath) {
-      await deleteUpload(req.member.signaturePath);
+      return res.status(409).json({ error: "Your signature is already on your card and cannot be changed. Contact PLU if it must be corrected." });
     }
+    const image = typeof req.body?.image === "string" ? req.body.image : "";
+    const match = image.match(PNG_DATA_URL);
+    if (!match) return res.status(400).json({ error: "Signature must be a PNG image." });
+    const buffer = Buffer.from(match[1], "base64");
+    const isPng = buffer.length > 8 && buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+    if (!isPng) return res.status(400).json({ error: "Signature must be a PNG image." });
+    if (buffer.length > MAX_SIGNATURE_BYTES) return res.status(413).json({ error: "Signature image is too large." });
 
-    const filename = `sig-${req.member.pcNumber}-${Date.now()}.png`;
-    const filepath = path.join(dir, filename);
-    fs.writeFileSync(filepath, buffer);
-
-    const relativePath = `/uploads/signatures/${filename}`;
-
-    const updated = await prisma.member.update({
-      where: { id: req.member.id },
-      data: { signaturePath: relativePath },
+    // Set only if still empty, so two devices racing cannot overwrite each other.
+    const result = await prisma.member.updateMany({
+      where: { id: req.member.id, signaturePath: null },
+      data: { signaturePath: "data:image/png;base64," + buffer.toString("base64") },
     });
-
-    await writeAudit({
-      action: "SIGNATURE_UPDATED",
-      actorPc: req.member.pcNumber,
-      targetPc: req.member.pcNumber,
-    });
-
-    res.json({ ok: true, signaturePath: updated.signaturePath });
+    if (result.count === 0) {
+      return res.status(409).json({ error: "Your signature is already on your card and cannot be changed." });
+    }
+    await writeAudit({ action: "SIGNATURE_SET", actorPc: req.member.pcNumber, targetPc: req.member.pcNumber });
+    res.json({ ok: true, signed: true });
   } catch (err) {
     next(err);
   }
 });
 
-// DELETE /api/members/me/signature
-router.delete("/me/signature", requireAuth, async (req, res, next) => {
+// Members cannot remove or replace their own signature.
+router.delete("/me/signature", requireAuth, (_req, res) => {
+  res.status(403).json({ error: "A signature cannot be removed once it is on your card. Contact PLU if it must be corrected." });
+});
+
+// DELETE /api/members/:pc/signature: admin-only reset (e.g. a proven mistake).
+// The member must then sign again before using the app.
+router.delete("/:pc/signature", requireAuth, requireCapability("isAdmin"), async (req, res, next) => {
   try {
-    if (req.member.signaturePath) {
-      await deleteUpload(req.member.signaturePath);
-      await prisma.member.update({
-        where: { id: req.member.id },
-        data: { signaturePath: null },
-      });
-      await writeAudit({
-        action: "SIGNATURE_DELETED",
-        actorPc: req.member.pcNumber,
-        targetPc: req.member.pcNumber,
-      });
-    }
+    const target = await prisma.member.findUnique({ where: { pcNumber: String(req.params.pc) } });
+    if (!target) return res.status(404).json({ error: "Member not found." });
+    if (target.signaturePath && target.signaturePath.startsWith("/uploads/")) await deleteUpload(target.signaturePath);
+    await prisma.member.update({ where: { id: target.id }, data: { signaturePath: null } });
+    await writeAudit({ action: "SIGNATURE_RESET", actorPc: req.member.pcNumber, targetPc: target.pcNumber });
     res.json({ ok: true });
   } catch (err) {
     next(err);
   }
 });
 
-// GET /api/members/me/assistance
 router.get("/me/assistance", requireAuth, async (req, res) => {
   const helperPc = req.member.pcNumber;
   const [registrations, endorsements] = await Promise.all([
