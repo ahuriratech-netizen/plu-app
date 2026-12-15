@@ -4,6 +4,7 @@ import { RoleGuard, ROLE_HIERARCHY } from "./components/RoleGuard";
 import BottomNav from "./components/BottomNav";
 import { ServerStatus } from "./components/ServerStatus";
 import { Toaster } from "sonner";
+import { SignatureSync } from "./components/SignRequired";
 import { AnimatedRoutes } from "./components/PageTransition";
 import Dashboard from "./pages/Dashboard";
 import Settings from "./pages/Settings";
@@ -86,6 +87,7 @@ export default function App() {
       </Suspense>
       </main>
       <ServerStatus />
+      <SignatureSync />
       <Toaster position="top-center" richColors closeButton toastOptions={{ style: { borderRadius: 14 } }} />
       <BottomNav />
     </BrowserRouter>

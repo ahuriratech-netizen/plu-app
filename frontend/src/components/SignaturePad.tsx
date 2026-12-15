@@ -173,7 +173,7 @@ export function SignaturePad({ open, name, onClose, onSave }: {
 
             <label className="flex items-start gap-3 text-sm cursor-pointer">
               <input type="checkbox" checked={agree} onChange={e => { setAgree(e.target.checked); setError(""); }} className="mt-0.5 w-5 h-5 accent-[#FFD400] shrink-0" />
-              <span>I confirm this is my own signature and I agree to it appearing on my PLU membership card.</span>
+              <span>I confirm this is my own signature. I understand it will appear on my PLU membership card and <b>cannot be changed</b> after I save it.</span>
             </label>
 
             {error && <p role="alert" className="text-sm font-semibold text-error">{error}</p>}

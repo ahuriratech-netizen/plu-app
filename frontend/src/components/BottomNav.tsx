@@ -4,13 +4,17 @@ import { motion } from "framer-motion";
 import { useAuth } from "../lib/auth";
 import { useReducedMotion } from "../lib/useReducedMotion";
 import { useRole } from "../lib/useRole";
+import { useIsSigned } from "../lib/signature";
 
 export default function BottomNav() {
   const location = useLocation();
   const navigate = useNavigate();
   const { isAdmin } = useRole();
   const member = useAuth((st: any) => st.member);
+  const signed = useIsSigned(member);
   const reduced = useReducedMotion();
+  // Hidden while the compulsory card signing screen is shown.
+  if (member && !signed) return null;
   if (location.pathname === "/" || location.pathname === "/login" || location.pathname === "/splash" || location.pathname === "/register") return null;
 
   const signedIn = !!member;

@@ -1,5 +1,7 @@
 ﻿import { Navigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
+import { useIsSigned } from "../lib/signature";
+import { SignRequired } from "./SignRequired";
 
 /**
  * PLU Role Hierarchy (International Standard)
@@ -37,8 +39,11 @@ interface RoleGuardProps {
 
 export function RoleGuard({ children, allowedRoles, requiredRegion }: RoleGuardProps) {
   const { member } = useAuth() as any;
+  const signed = useIsSigned(member);
 
   if (!member) return <Navigate to="/" replace />;
+  // Signing the card is compulsory before any signed-in page.
+  if (!signed) return <SignRequired member={member} />;
 
   const userRole = getUserRole(member);
   const hasRole = allowedRoles.includes(userRole);
