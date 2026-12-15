@@ -28,6 +28,11 @@ export default function Splash() {
   const loc = useLocation();
   const isRegisterLink = loc.pathname === "/register";
   const sessionExpired = new URLSearchParams(loc.search).has("expired");
+  // Invite links: /register?ref=CODE. Remember the code until the person registers.
+  useEffect(() => {
+    const ref = new URLSearchParams(loc.search).get("ref");
+    if (ref && /^[A-Za-z0-9]{4,20}$/.test(ref)) { try { localStorage.setItem("plu_ref", ref.toUpperCase()); } catch { /* ignore */ } }
+  }, [loc.search]);
   const login = useAuth((s: any) => s.login);
   const verifyMfa = useAuth((s: any) => s.verifyMfa);
   const signedInMember = useAuth((s: any) => s.member);
@@ -310,6 +315,7 @@ export default function Splash() {
       if (regIdentity.trim()) fd.append("identityNumber", regIdentity.trim());
       fd.append("consent", "true");
       if (regPhoto) fd.append("photo", regPhoto);
+      try { const ref = localStorage.getItem("plu_ref"); if (ref) fd.append("referralCode", ref); } catch { /* ignore */ }
 
       const r = await fetch(apiUrl("/auth/register"), {
         method: "POST",
@@ -323,6 +329,7 @@ export default function Splash() {
         // Update the live session too, otherwise "Continue to Dashboard" bounces back here
         useAuth.setState({ token: body.token, member: body.member });
         setRegSuccessPc(body.member?.pcNumber || "");
+        try { localStorage.removeItem("plu_ref"); } catch { /* ignore */ }
       }
       setView("success");
     } catch (err: any) { setError(explainError(err)); }

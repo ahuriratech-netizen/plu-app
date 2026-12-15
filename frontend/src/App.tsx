@@ -20,6 +20,7 @@ const FAQ = lazy(() => import("./pages/FAQ"));
 const Docs = lazy(() => import("./pages/Docs"));
 const Officers = lazy(() => import("./pages/Officers"));
 const Leadership = lazy(() => import("./pages/Leadership"));
+const Actions = lazy(() => import("./pages/Actions"));
 const Verify = lazy(() => import("./pages/Verify"));
 const More = lazy(() => import("./pages/More"));
 const ConflictOfInterest = lazy(() => import("./pages/ConflictOfInterest"));
@@ -60,6 +61,7 @@ export default function App() {
           <Route path="/docs" element={<Docs />} />
           <Route path="/officers" element={<Officers />} />
           <Route path="/leadership" element={<Leadership />} />
+          <Route path="/actions" element={<RoleGuard allowedRoles={SIGNED_IN}><Actions /></RoleGuard>} />
           <Route path="/verify" element={<Verify />} />
           <Route path="/verify/:code" element={<Verify />} />
           <Route path="/more" element={<RoleGuard allowedRoles={SIGNED_IN}><More /></RoleGuard>} />

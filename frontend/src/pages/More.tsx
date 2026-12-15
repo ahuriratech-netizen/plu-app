@@ -14,6 +14,7 @@ const STAFF = ["SUPER_ADMIN", "PARTY_ADMIN", "REVIEWER"];
 const SECTIONS: Section[] = [
   { title: "My PLU", items: [
     { label: "Dashboard", path: "/dashboard", desc: "Your card and quick actions" },
+    { label: "Action Centre", path: "/actions", desc: "Earn points, leaderboards, invite friends, prizes" },
     { label: "My card & profile", path: "/settings", desc: "View, print or update your PLU card" },
     { label: "Notifications", path: "/notifications", desc: "Messages from the party" },
     { label: "Verify a member", path: "/verify", desc: "Check a PC number or scan a card" },

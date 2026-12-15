@@ -1,5 +1,5 @@
 ﻿import { useLocation, useNavigate } from "react-router-dom";
-import { Home, Settings as SettingsIcon, Shield, Users, AlertTriangle, LayoutGrid } from "lucide-react";
+import { Home, Settings as SettingsIcon, Shield, Users, AlertTriangle, LayoutGrid, Zap } from "lucide-react";
 import { motion } from "framer-motion";
 import { useAuth } from "../lib/auth";
 import { useReducedMotion } from "../lib/useReducedMotion";
@@ -22,10 +22,12 @@ export default function BottomNav() {
     { label: signedIn ? "Home" : "Sign in", path: signedIn ? "/dashboard" : "/", icon: Home },
     { label: "Members", path: "/members", icon: Users, adminOnly: true },
     { label: "Admin", path: "/admin", icon: Shield, adminOnly: true },
+    { label: "Actions", path: "/actions", icon: Zap, authOnly: true },
     { label: "Report", path: "/corruption/report", icon: AlertTriangle, isRed: true },
-    { label: "Settings", path: "/settings", icon: SettingsIcon, authOnly: true },
+    // Admins reach Settings from More, to keep the bar at six tabs.
+    { label: "Settings", path: "/settings", icon: SettingsIcon, authOnly: true, memberOnly: true },
     { label: "More", path: "/more", icon: LayoutGrid, authOnly: true },
-  ].filter(tab => (!tab.adminOnly || isAdmin) && (!tab.authOnly || signedIn));
+  ].filter(tab => (!tab.adminOnly || isAdmin) && (!tab.authOnly || signedIn) && !((tab as any).memberOnly && isAdmin));
 
   return (
     <nav

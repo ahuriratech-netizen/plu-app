@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { motion, type Variants } from "framer-motion";
 import {
   AlertTriangle, ShieldCheck, Search, Printer, Calendar, MapPin, Bell, Award, BookOpen,
-  Users, HelpCircle, FileText, Shield, ChevronRight, Clock, CheckCircle2,
+  Users, HelpCircle, FileText, Shield, ChevronRight, Clock, CheckCircle2, Zap, Trophy,
 } from "lucide-react";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -116,6 +116,19 @@ export default function Dashboard() {
 
         {/* Card */}
         {member && <motion.div variants={item}><MyCard member={member} variant="hero" /></motion.div>}
+
+        {/* Action Centre */}
+        <motion.div variants={item}>
+          <Link to="/actions" className="group relative flex items-center gap-4 overflow-hidden rounded-2xl bg-plu-ink p-4 text-white shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-plu-red">
+            <span aria-hidden="true" className="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-plu-yellow/20 blur-xl motion-safe:group-hover:scale-125 motion-safe:transition-transform motion-safe:duration-500" />
+            <span className="relative w-12 h-12 rounded-full bg-plu-yellow text-plu-ink flex items-center justify-center shrink-0 motion-safe:group-hover:rotate-12 motion-safe:transition-transform"><Zap className="w-6 h-6" aria-hidden="true" /></span>
+            <span className="relative flex-1 min-w-0">
+              <span className="block font-black">Action Centre</span>
+              <span className="block text-sm text-white/75">Check in daily, invite friends, climb the leaderboard</span>
+            </span>
+            <Trophy className="relative w-5 h-5 text-plu-yellow shrink-0" aria-hidden="true" />
+          </Link>
+        </motion.div>
 
         {/* Quick actions */}
         <motion.div variants={item}>
