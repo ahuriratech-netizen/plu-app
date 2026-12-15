@@ -1,0 +1,18 @@
+{
+  "name": "plu-monitor",
+  "version": "1.0.0",
+  "description": "PLU Mobi live activity monitor: terminals, API requests, user activity, code changes and git in one desktop window.",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^45.7.0"
+  },
+  "dependencies": {
+    "docx": "^9.16.2",
+    "exceljs": "^4.4.0",
+    "pg": "^8.23.1"
+  }
+}

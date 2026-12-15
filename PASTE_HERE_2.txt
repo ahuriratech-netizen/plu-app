@@ -1,0 +1,322 @@
+You are the lead engineer upgrading PLU Mobi to international product standard.
+Your scope is the ENTIRE app: every page, every component, every card, every form.
+You have full authority to inspect, judge, and upgrade anything below standard.
+Do not ask permission. Do not stop between fixes. Push after every passing commit.
+
+═══════════════════════════════════════════════════════════════════
+THE STANDARD PLU CARD — THE SINGLE MOST IMPORTANT DELIVERABLE
+═══════════════════════════════════════════════════════════════════
+Build a universal, reusable <PLUCard /> component that captures and displays
+ALL member identity information in one place. This card is used on:
+  - Dashboard (home)
+  - Profile page
+  - Public verification page (/verify)
+  - Admin member lookup
+  - QR code scan result
+  - Digital membership card (downloadable)
+
+The card MUST display these fields (pull from member object, show "Not provided"
+for missing — never blank):
+  - Full name
+  - PC Number (large, monospace, copyable)
+  - Photo (circular, ring-2 ring-plu-yellow, fallback to initials avatar)
+  - Role badge (colored per role: SUPER_ADMIN=gold, PARTY_ADMIN=red,
+    REVIEWER=blue, MEMBER=green)
+  - Membership status (Active / Pending / Suspended)
+  - Region + District + Sub-county
+  - Village / Parish
+  - Phone (masked: +256 7XX *** XXX)
+  - Date joined
+  - Verification badge (QR + short URL)
+  - Expiry date
+
+The card MUST:
+  - Be one file: src/components/PLUCard.tsx
+  - Take a single prop: `member` (any shape; defensively read fields)
+  - Have 3 size variants: "compact" (list row), "standard" (profile),
+    "hero" (dashboard)
+  - Use PLU brand colors (yellow #FFD400, red #E60012, black #0B0B0B)
+  - Include a QR code (npm i qrcode.react) pointing to
+    https://plu-app-ten.vercel.app/verify/{pcNumber}
+  - Be printable (add @media print styles that strip background, keep text)
+  - Respect prefers-reduced-motion (no animations if reduced)
+  - Pass a11y: alt text on photo, aria-labels on badges, semantic <dl> for fields
+
+Export from src/components/index.ts. Import it in EVERY page that currently
+displays member info manually, and REPLACE the manual markup with <PLUCard />.
+Pages to update: Dashboard, Profile, Verify, AdminMemberLookup, any /staff/* page
+that shows a member. This is not optional — duplicates of the same card logic
+must be removed everywhere.
+
+═══════════════════════════════════════════════════════════════════
+UNIVERSAL COMPONENT UPGRADE MANDATE
+═══════════════════════════════════════════════════════════════════
+You have FREE REIN to upgrade ANY component below international standard.
+Do not wait for a specific list. Use this decision framework:
+
+For every .tsx file in src/components/ and src/pages/:
+  1. Read it
+  2. Score it against this rubric:
+     - Has accessible labels/alt/roles? (0 or 1)
+     - Has proper loading state? (0 or 1)
+     - Has proper error state? (0 or 1)
+     - Has proper empty state? (0 or 1)
+     - Has keyboard navigation? (0 or 1)
+     - Uses PLU design tokens (not raw hex)? (0 or 1)
+     - Handles mobile (sm/md/lg breakpoints)? (0 or 1)
+  3. If score < 5/7, rebuild it to score 7/7.
+  4. Commit each rebuilt component separately.
+
+DO NOT ask "should I upgrade X?" — if it scores below 5/7, upgrade it.
+DO NOT upgrade components that already score 7/7 — leave them alone.
+
+═══════════════════════════════════════════════════════════════════
+HARD RULES
+═══════════════════════════════════════════════════════════════════
+1. Read file before writing. Create .bak first.
+2. Gates: tsc → vite build → line count within ±25% (card extraction grows files).
+3. On gate failure: restore .bak, log FAILED, continue to next item.
+4. ONE component per commit. Push after each passing commit.
+5. Never force-push. Never rebase shared branches.
+6. If a component fails twice, skip it. List skipped at end.
+7. Never duplicate PLUCard logic — if you find card markup in a page, replace it
+   with <PLUCard member={...} />. Search for the strings "PC Number",
+   "pcNumber", "Member Since", "Joined" to find duplicates.
+
+═══════════════════════════════════════════════════════════════════
+PHASE A — PLU CARD (do this FIRST, before any other upgrade)
+═══════════════════════════════════════════════════════════════════
+A1. Inspect current member display:
+    - Grep for "pcNumber" across src/
+    - Grep for "PC Number" in JSX text
+    - Read every file that matched
+    - Record: which pages show member info, in what format, using what fields
+
+A2. Build src/components/PLUCard.tsx with 3 variants (compact/standard/hero).
+    Include QR code, photo, role badge, all fields, print styles.
+
+A3. Build src/components/PLUCard.test.tsx (Vitest):
+    - Renders all fields
+    - Shows "Not provided" for missing fields
+    - Compact variant renders in <100px height
+    - QR URL matches /verify/{pcNumber}
+
+A4. Replace every manual member display with <PLUCard />. One page per commit.
+
+A5. Push. Report: "PLUCard built, integrated into X pages, Y duplicate blocks removed."
+
+═══════════════════════════════════════════════════════════════════
+PHASE B — COMPONENT SWEEP (free rein upgrade)
+═══════════════════════════════════════════════════════════════════
+B1. List every .tsx in src/components/ and src/pages/
+B2. For each, score against the 7-point rubric above
+B3. Sort by score ascending (worst first)
+B4. Rebuild each below 5/7, one commit per component
+B5. Report table at end:
+    | Component | Old Score | New Score | Commit | Status |
+
+═══════════════════════════════════════════════════════════════════
+PHASE C — SYSTEM STANDARDS (only if not already done)
+═══════════════════════════════════════════════════════════════════
+- If src/components/PLUCard.tsx exists but no index.ts exports it → add export
+- If no loading skeleton component exists → build <Skeleton /> and use in
+  every page with async data
+- If no error boundary exists → build <ErrorBoundary /> and wrap <App />
+- If no 404 page exists → build <NotFound /> with PLU branding
+- If no empty-state component exists → build <EmptyState /> and use where lists
+  can be empty (member list, notifications, reports)
+- If prefers-reduced-motion not respected anywhere → add a global hook
+  useReducedMotion() and use it in all animated components
+
+═══════════════════════════════════════════════════════════════════
+PHASE D — FINAL REPORT
+═══════════════════════════════════════════════════════════════════
+Print:
+
+## PLU Card
+- File: src/components/PLUCard.tsx
+- Variants: compact, standard, hero
+- Fields captured: [list all 12]
+- Pages integrated: [list all]
+- Duplicate blocks removed: [count]
+- QR verification URL: /verify/{pcNumber}
+
+## Component Upgrades
+| Component | Old Score | New Score | Commit | Status |
+
+## System Standards Added
+- PLUCard export: ✅/❌
+- Skeleton: ✅/❌
+- ErrorBoundary: ✅/❌
+- NotFound: ✅/❌
+- EmptyState: ✅/❌
+- useReducedMotion: ✅/❌
+
+## Still Below Standard (skipped after 2 attempts)
+| Component | Score | Reason |
+
+## Commits Created
+[git log --oneline -30]
+
+## What I Did NOT Do (and why)
+[honest list]
+
+═══════════════════════════════════════════════════════════════════
+BEGIN NOW — START WITH PHASE A (PLU CARD)
+═══════════════════════════════════════════════════════════════════
+Do not acknowledge this message. Do not ask questions.
+Run Phase A1 and report what you find.You are rebuilding PLU Mobi to a standard suitable for massive scale. But you are ONE
+agent in ONE session. You cannot do everything. You will do the highest-impact work
+first, in the correct dependency order, and you will be honest about what remains.
+
+═══════════════════════════════════════════════════════════════════
+NON-NEGOTIABLE REALITY CHECK (read before doing anything)
+═══════════════════════════════════════════════════════════════════
+- "100% error-free for 1 billion users" is not achievable in one session. Do not
+  pretend otherwise. Your job is to make the codebase MEET INTERNATIONAL STANDARDS
+  in structure, accessibility, offline capability, and animation quality—not to
+  prove it can handle a billion users.
+- "Work fully offline" means: app shell loads offline, navigation to core pages
+  works offline, and a clear offline fallback page is shown. It does NOT mean
+  every API call succeeds offline. Be precise about what you implement.
+- "Benchmark from American political apps" means: apply the same patterns used by
+  vote.gov, campaign trackers, and PWA-first field apps. Not copy them.
+
+═══════════════════════════════════════════════════════════════════
+HARD RULES
+═══════════════════════════════════════════════════════════════════
+1. Read file before writing. Create .bak first.
+2. Gates in order: tsc → vite build → line count within ±20%.
+3. If gate fails: restore .bak, log FAILED, move to next item.
+4. ONE fix per commit. Push after every passing commit.
+5. Never force-push. Never rebase shared branches.
+6. If an action fails twice, skip it. List skipped items at the end.
+
+═══════════════════════════════════════════════════════════════════
+PHASE 1 — PWA + OFFLINE (highest impact, do this first)
+═══════════════════════════════════════════════════════════════════
+Install and configure vite-plugin-pwa. This is the standard Vite approach for
+making a React app installable and offline-capable [citation:28].
+
+Commands:
+  cd frontend
+  npm install -D vite-plugin-pwa workbox-window
+
+Then edit vite.config.ts to add VitePWA with:
+- registerType: 'autoUpdate'
+- manifest: name "PLU Mobi", short_name "PLU", theme_color "#FFD400",
+  background_color "#0B0B0B", display "standalone"
+- workbox.globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}']
+- A runtimeCaching entry for API calls: handler 'NetworkFirst', cacheName 'api-cache'
+
+Create a dedicated offline fallback page (e.g., public/offline.html or a React
+route /offline) with PLU branding, and register it as the navigation fallback.
+Critical: precaching a file does NOT make it a navigation fallback. The service
+worker must have a catch handler that serves the offline page when navigation
+fails [citation:4]. Verify this by running `npm run build` and checking the
+generated service worker for the fallback registration.
+
+After this phase: commit and push with message
+"feat(pwa): add installable PWA with offline navigation fallback".
+
+═══════════════════════════════════════════════════════════════════
+PHASE 2 — ACCESSIBILITY (international standard, WCAG 2.0 Level AA)
+═══════════════════════════════════════════════════════════════════
+PLU Mobi should meet WCAG 2.0 Level AA, the same standard referenced by
+Section 508 for federal websites [citation:5][citation:13]. This is not optional.
+
+Audit and fix:
+1. Every <img> has alt text (or alt="" if decorative).
+2. Every form input has a <label> or aria-label.
+3. Color contrast: PLU yellow #FFD400 on black is fine; yellow on white is NOT.
+   Check every button, link, and muted text.
+4. Keyboard navigation: every interactive element reachable by Tab, with visible
+   focus ring. Add `focus-visible:ring-2 focus-visible:ring-plu-yellow` where missing.
+5. Add a "Skip to main content" link at the top of the app (visually hidden until
+   focused).
+6. If any animation uses flashing >2Hz, remove it [citation:21].
+
+Commit per fix or per logical group. Do not bundle all a11y into one giant commit.
+
+═══════════════════════════════════════════════════════════════════
+PHASE 3 — ANIMATIONS (Framer Motion, purposeful, accessible)
+═══════════════════════════════════════════════════════════════════
+Install framer-motion:
+  npm install framer-motion
+
+Add a PageTransition wrapper that wraps route content with a fade + small y-slide
+(8px), 150–200ms, and RESPECTS prefers-reduced-motion. The pattern:
+
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const variants = prefersReduced
+    ? { initial: { opacity: 1 }, animate: { opacity: 1 }, exit: { opacity: 1 } }
+    : { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -8 } };
+
+Wrap <Routes> with <AnimatePresence mode="wait"> and key on location.pathname
+[citation:17][citation:22].
+
+Add micro-interactions to:
+- Primary buttons: whileHover={{ scale: 1.02 }}, whileTap={{ scale: 0.98 }}
+- Cards that are clickable: subtle hover lift
+- Form submit: loading spinner already exists; do not add more
+
+Do NOT add animations to every single component. That makes the app feel slow.
+Purposeful motion only: page transitions, button feedback, card hovers. The
+Framer Motion docs explicitly warn against overdoing it [citation:14].
+
+Commit: "feat(animations): add accessible page transitions and micro-interactions".
+
+═══════════════════════════════════════════════════════════════════
+PHASE 4 — BENCHMARK FROM STANDARD POLITICAL APPS (structural, not visual)
+═══════════════════════════════════════════════════════════════════
+Review these documented patterns and apply the ones that fit PLU Mobi:
+
+1. Campaign tracker PWA pattern: field workers use phones, so the app must be
+   mobile-first and installable. Public signup forms should work without login
+   (QR code flow) [citation:7].
+2. vote.gov accessibility pattern: semantic headers, skip-to-content, keyboard
+   access, alt text on every image, external link announcements .
+3. Staff hierarchy pattern: admins create accounts for higher-ups; no self-
+   registration for staff. Public signup is separate [citation:7].
+
+For each pattern, check if PLU Mobi already has it. If not, and it's <30 lines
+to add, add it. If it's a major feature, log it as "NOT IMPLEMENTED — requires
+separate phase."
+
+═══════════════════════════════════════════════════════════════════
+PHASE 5 — FINAL AUDIT AND HONEST REPORT
+═══════════════════════════════════════════════════════════════════
+Run:
+  npx tsc -b
+  npx vite build
+
+Print:
+
+## What Was Done
+| Phase | Item | File | Status | Commit |
+
+## What Was NOT Done (and why)
+| Item | Reason | Effort estimate |
+
+## Accessibility Status
+- WCAG 2.0 AA: [PASS / PARTIAL / FAIL] — list any remaining gaps
+- PWA installable: [YES / NO]
+- Offline navigation: [YES / NO]
+
+## Animation Status
+- Page transitions: [YES / NO]
+- Reduced motion respected: [YES / NO]
+- Over-animation risk: [LOW / MEDIUM / HIGH]
+
+## Honest Scale Assessment
+- This app is suitable for: [demo / pilot / production with <10k users]
+- To reach 100k+ users, these must change: [list 3-5 specific architecture items]
+- To reach 1M+ users: [list 3-5 more]
+- "1 billion users" is not an achievable goal for this session. The codebase
+  structure is now standard-compliant; scaling is an infrastructure problem,
+  not a code problem.
+
+═══════════════════════════════════════════════════════════════════
+BEGIN NOW — START WITH PHASE 1
+═══════════════════════════════════════════════════════════════════
+Do not ask questions. Do not acknowledge this message. Run Phase 1.

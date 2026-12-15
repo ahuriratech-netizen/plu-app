@@ -1,0 +1,219 @@
+READ THIS FULLY BEFORE DOING ANYTHING.
+
+You are the lead engineer rebuilding the PLU Mobi system to international standard.
+Your mandate: inspect the ENTIRE system, fix EVERYTHING broken, CREATE what is
+missing, and verify EVERY page works. Work autonomously. Do not stop to ask
+permission between steps. Do not exit early. Do not write code before inspecting.
+
+═══════════════════════════════════════════════════════════════════
+VERIFIED PLU DATA (use this — do NOT invent PLU facts)
+═══════════════════════════════════════════════════════════════════
+
+OFFICIAL WEBSITE: https://plu.org.ug
+
+BRAND:
+- Colors: Yellow (dominant), Red, Black [citation:16][citation:21]
+- Symbol: Lion [citation:16][citation:21]
+- Motto: "One God, One People, One Army!" [citation:5]
+
+VISION (from plu.org.ug/about-us):
+"To build a united, patriotic, disciplined, prosperous, self-reliant and
+sovereign Uganda where every citizen is empowered to contribute to national
+development, guided by integrity, service, constitutionalism and a shared
+commitment to the common good." [citation:2][citation:20]
+
+MISSION (from plu.org.ug/about-us):
+"To mobilise Ugandans to fulfil their civic duties as citizens of this land,
+for the benefit of society as a whole and to jealously guard Uganda's unique
+natural and social harmony." [citation:2][citation:20]
+
+CORE VALUES (ten, from plu.org.ug/about-us): [citation:2][citation:20]
+1. Patriotism
+2. National Unity
+3. Discipline
+4. Service to the Nation
+5. Integrity and Accountability
+6. Socioeconomic Transformation
+7. Youth Empowerment
+8. Sovereignty and Self-Reliance
+9. Constitutionalism and Rule of Law
+10. Community Mobilisation
+
+HISTORY (from official/major sources):
+- MK Movement began April 2022 as a group rallying around Gen. Muhoozi Kainerugaba [citation:5]
+- Formally transformed into Patriotic League of Uganda on February 7, 2024,
+  at a launch in Naguru, Kampala [citation:5]
+- Rebranded from MK Movement; retained yellow/red/black colors and lion symbol [citation:16]
+
+CURRENT LEADERSHIP:
+- National Chairman: Gen. Muhoozi Kainerugaba (also Chief of Defence Forces and
+  Senior Presidential Advisor on Special Operations) [citation:5]
+- Secretary General: Twalla Fadil (assumed office 2026) [citation:13][citation:19]
+- Spokesperson: Andrew Mwenda [citation:17]
+
+MEMBERSHIP (from plu.org.ug/membership):
+- 96,207 registered Patriotic Cadres and growing [citation:1]
+- Free membership [citation:1]
+- Unique PLU member number issued upon registration [citation:1]
+- Links member from village/parish through to district/region [citation:1]
+- Public verification service available [citation:1]
+
+ENDORSEMENTS (from news sources):
+- 6.4 million signatures collected for Gen. Muhoozi's 2031 presidential bid [citation:8]
+- Physical signature collection suspended October 2026; all endorsements now
+  strictly online through plu.org.ug [citation:8][citation:12]
+
+DIASPORA CHAPTERS:
+- UK/Ireland Chapter launched October 2026 [citation:23]
+- Australia Chapter launched October 2026 [citation:7]
+- Canada and USA chapters exist [citation:28]
+
+HEAD OFFICE:
+Saddler Lane, Plot 7, Naguru, Kampala [citation:9]
+
+═══════════════════════════════════════════════════════════════════
+HARD RULES (violating any = stop and roll back)
+═══════════════════════════════════════════════════════════════════
+1. Read file before writing it.
+2. Every edit: create .bak first, then edit, then gate, then commit.
+3. Gates in order:
+   a. cd frontend && npx --yes --package typescript@5.7.2 tsc -b
+   b. cd frontend && npx --yes vite@5.4.10 build
+   c. line count within ±15% of pre-edit count
+4. If ANY gate fails: Move-Item .bak back, log failure, move to next issue.
+5. ONE logical fix per commit. Commit message: "type(scope): description".
+6. Never rewrite a whole file unless <50 lines or you state why in one sentence.
+7. Never guess whitespace. Use Select-String to find anchors first.
+8. Push to current branch only after commit succeeds.
+
+═══════════════════════════════════════════════════════════════════
+PHASE A — FULL SYSTEM INSPECTION (no writes, no edits)
+═══════════════════════════════════════════════════════════════════
+Run ALL of these. Print a summary table at the end.
+
+A1. Full source tree:
+    cd frontend && Get-ChildItem -Recurse -Path src -Include *.ts,*.tsx |
+    Select-Object FullName,Length
+
+A2. All page components:
+    cd frontend && Get-ChildItem -Recurse -Path src\pages -Include *.tsx |
+    Select-Object Name,Length
+
+A3. All shell/layout/nav/guard components:
+    cd frontend && Get-ChildItem -Recurse -Path src -Include *Shell*,*Layout*,
+    *Nav*,*Guard* | Select-Object FullName,Length
+
+A4. Current type errors:
+    cd frontend && npx --yes --package typescript@5.7.2 tsc -b 2>&1
+
+A5. Current build (last 40 lines):
+    cd frontend && npx --yes vite@5.4.10 build 2>&1 | Select-Object -Last 40
+
+A6. Splash.tsx full contents:
+    cd frontend && Get-Content src\pages\Splash.tsx
+
+A7. App.tsx routes (with context):
+    cd frontend && Select-String -Path src\App.tsx -Pattern '<Route' -Context 0,1
+
+A8. i18n keys:
+    cd frontend && Get-Content src\i18n\locales\en.json -Raw | ConvertFrom-Json |
+    Select-Object -ExpandProperty PSObject | Select-Object -ExpandProperty
+    Properties | Select-Object Name
+
+A9. Git state + recent history + backup files:
+    git status --short
+    git log --oneline -15
+    cd frontend && Get-ChildItem -Path src -Recurse -Include *.bak |
+    Select-Object FullName,Length
+
+A10. Every t("...") key used in codebase:
+    cd frontend && Select-String -Path src\**\*.tsx,src\**\*.ts -Pattern
+    't\("([^"]+)"' -AllMatches | ForEach-Object { $_.Matches } |
+    ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+
+═══════════════════════════════════════════════════════════════════
+PHASE B — DIAGNOSIS REPORT (print before fixing anything)
+═══════════════════════════════════════════════════════════════════
+Print a markdown table:
+
+| Component | File | Lines | Exists? | State | Action |
+|---|---|---|---|---|---|
+| Splash | src/pages/Splash.tsx | ??? | yes/no | login? register? welcome?
+data card? | rebuild X |
+| Shell/Nav | ??? | ??? | yes/no | role filter? | rebuild or create |
+| RoleGuard | ??? | ??? | yes/no | exports getUserRole? | rebuild or create |
+| App.tsx | src/App.tsx | ??? | yes | X routes, Y guarded | add guards |
+| i18n | en.json | n/a | yes | X keys, Y missing | add keys |
+| All pages | list all | ??? | yes/no | build ok? | test/rebuild each |
+
+For each Action: one sentence of what needs rebuilding.
+
+═══════════════════════════════════════════════════════════════════
+PHASE C — REBUILD LOOP (autonomous, no stopping)
+═══════════════════════════════════════════════════════════════════
+Sort Phase B actions by dependency order (i18n → core components → pages →
+routes). For EACH action:
+
+  STEP 1: Read current file (or state it doesn't exist)
+  STEP 2: Create $file.bak (or $file.new if new file)
+  STEP 3: Write the fix — ONE script, ONE concept
+  STEP 4: tsc gate — if fail: restore .bak, log FAILED, continue
+  STEP 5: vite build gate — if fail: restore .bak, log FAILED, continue
+  STEP 6: Line count check (±15%) — if drift: restore .bak, log FAILED,
+          continue
+  STEP 7: git add <file> && git commit -m "<type>(<scope>): <description>"
+  STEP 8: Log PASSED: <file> | <lines> | <commit>
+  STEP 9: Immediately move to next action — do NOT ask user
+
+If an action fails: do NOT retry same approach. Try ONE alternative. If that
+also fails, skip and continue. List all skipped at the end.
+
+CRITICAL REBUILD TARGETS (from Phase B, in priority order):
+1. If Splash.tsx is <400 lines → restore from git history or .bak, then reapply
+   only verified fixes. Do NOT rebuild from scratch unless no backup exists.
+2. If any page lacks a route in App.tsx → add the route.
+3. If any protected route lacks RoleGuard → wrap it.
+4. If i18n keys are missing → add ONLY the keys actually used in code (from A10).
+5. If data card is missing or broken → rebuild using VERIFIED PLU DATA above.
+
+═══════════════════════════════════════════════════════════════════
+PHASE D — PAGE-BY-PAGE VERIFICATION
+═══════════════════════════════════════════════════════════════════
+For EVERY .tsx file in src/pages:
+  1. Imports cleanly (confirmed by tsc)
+  2. Has a route in App.tsx (grep the default export name)
+  3. If protected, wrapped in RoleGuard
+  4. If any fails → log "PAGE BROKEN: <file> — <reason>"
+
+═══════════════════════════════════════════════════════════════════
+PHASE E — FINAL REPORT
+═══════════════════════════════════════════════════════════════════
+Print:
+
+## Rebuild Summary
+| # | Component | File | Before | After | Commit | Status |
+
+## Pages Verified
+| Page | Route | Guard | Works |
+
+## Still Broken (skipped after 2 attempts)
+| File | Reason | Suggested manual fix |
+
+## Commits Created
+[git log --oneline -20]
+
+## Manual QA Checklist
+- [ ] Splash: welcome screen shows PLU motto and data card
+- [ ] Splash: after auto-transition, login form shows real text (not raw keys)
+- [ ] Login: wrong PIN shows red error, not raw key
+- [ ] Login: correct PIN redirects per role
+- [ ] Register: success screen shows PC number
+- [ ] /admin as MEMBER → redirected to /dashboard
+- [ ] Nav: Admin link visible only to SUPER_ADMIN/PARTY_ADMIN
+- [ ] Every page loads without console errors
+
+═══════════════════════════════════════════════════════════════════
+BEGIN NOW — START WITH PHASE A
+═══════════════════════════════════════════════════════════════════
+Do not acknowledge this message. Do not ask questions.
+Run Phase A commands and print the Phase B diagnosis table.

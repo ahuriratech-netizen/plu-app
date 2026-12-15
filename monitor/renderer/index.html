@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-src http://localhost:5175 http://localhost:4000;" />
+  <title>PLU Monitor</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <img class="logo" src="assets/plu-logo.png" alt="PLU" />
+      <div>
+        <div class="brand-name">PLU Monitor</div>
+        <div class="brand-sub">Live project activity</div>
+      </div>
+    </div>
+    <nav id="nav">
+      <button data-view="overview" class="active"><span class="ico">◉</span>Overview</button>
+      <button data-view="live"><span class="ico">▣</span>Live App<span class="badge" id="b-live"></span></button>
+      <button data-view="terminals"><span class="ico">▤</span>Terminals<span class="badge" id="b-terminals"></span></button>
+      <button data-view="requests"><span class="ico">⇄</span>API Requests<span class="badge" id="b-requests"></span></button>
+      <button data-view="users"><span class="ico">☺</span>User Activity<span class="badge" id="b-users"></span></button>
+      <button data-view="code"><span class="ico">✎</span>Code Changes<span class="badge" id="b-code"></span></button>
+      <button data-view="git"><span class="ico">⑂</span>Git</button>
+      <button data-view="reports"><span class="ico">▧</span>Reports<span class="badge" id="b-reports"></span></button>
+      <button data-view="errors"><span class="ico">⚠</span>Errors<span class="badge danger" id="b-errors"></span></button>
+    </nav>
+    <div class="sidebar-foot" id="root-path"></div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <h1 id="view-title">Overview</h1>
+      <div class="pills" id="pills"></div>
+      <div class="clock" id="clock"></div>
+    </header>
+    <section class="content" id="content"></section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
